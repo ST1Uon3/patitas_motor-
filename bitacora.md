@@ -126,3 +126,49 @@ Notación: [A|→] es un nodo con dato A y su flecha siguiente. [A|null] es un n
 - En la lista vacía, cabeza y cola cambian juntas.
 - Regla que debe cumplirse siempre: cabeza es null si y solo si cola es null si y solo si tamanio es 0.
 - Por qué existe cola: sin ella, agregar al final obligaría a recorrer todos los nodos desde la cabeza hasta encontrar el último (O(n)).
+
+## Complejidad de cada método — Puntos 3, 4 y 5, minireto 2 del día 1
+
+n = cantidad de nodos de la lista. El espacio es la memoria adicional que usa el método.
+
+| Método | Tiempo | Espacio | Justificación |
+|---|---|---|---|
+| constructor | O(1) | O(1) | Tres asignaciones. |
+| agregarAlFinal | O(1) | O(1) | Crea un solo nodo y hace unas pocas asignaciones usando la cola. No tiene ciclos, así que no depende de n. |
+| agregarAlInicio | O(1) | O(1) | Crea un solo nodo y reasigna la cabeza. No tiene ciclos. |
+| recorrer(callback) | O(n) | O(1) | Un while visita cada nodo una vez. Si el callback también cuesta O(1). Si el callback tuviera un costo mayor, el total sería mayor. |
+| aArreglo | O(n) | O(n) | Recorre los n nodos y crea un arreglo con los n datos. |
+| estaVacia | O(1) | O(1) | Compara la cabeza con null. |
+| obtenerTamanio | O(1) | O(1) | Devuelve el contador tamanio. Es O(1) porque cada inserción lo actualiza; si hubiera que contar los nodos sería O(n). |
+
+### Por qué la cola es la que hace constante al final
+- Sin cola, agregarAlFinal tendría que recorrer los n nodos desde la cabeza para encontrar el último: O(n) por inserción, y O(n²) para armar una lista de n elementos.
+- Con cola, el último nodo siempre está a una referencia de distancia: O(1).
+- Lo que se paga: mantener la cola al día en cada operación (una asignación más y un caso especial para la lista vacía).
+
+### Lo que esta estructura no hace en O(1)
+- Agregar o buscar en el medio: requiere recorrer.
+- Eliminar el último nodo: aunque la cola lo señala, para dejar la cola en el penúltimo nodo habría que recorrer desde la cabeza (todavía no se implementa).
+
+### Evidencia medida (pruebas/medirInsercion.js)
+- Con cola, el tiempo por inserción se mantiene casi igual con 10.000, 100.000 y 1.000.000 de elementos: 0.19 µs, 0.194 µs y 0.168 µs.
+- Recorriendo la lista hasta el final, al duplicar n el tiempo total se multiplicó por ≈ [ ].
+
+## Resultado de las pruebas — Punto 6, minireto 2 del día 1
+
+- Ejecuté pruebas/lista.js con los seis casos del dibujo más un caso de operaciones mezcladas.
+- Después de cada operación se comprobó el orden de los datos, que cabeza apunta al primero, que cola apunta al último nodo real y que tamanio coincide con la cantidad real de nodos.
+- Con un solo nodo, cabeza y cola son el mismo nodo (casos 1 y 4).
+- Resultado: 24 verificaciones, 0 con fallas (TODO OK).
+
+| Caso | Operación | Verificaciones | Resultado |
+|---|---|---|---|
+| 1 | agregarAlFinal en lista vacía | 2 | OK |
+| 2 | agregarAlFinal en lista con un nodo | 3 | OK |
+| 3 | agregarAlFinal en lista con varios nodos | 5 | OK |
+| 4 | agregarAlInicio en lista vacía | 2 | OK |
+| 5 | agregarAlInicio en lista con un nodo | 3 | OK |
+| 6 | agregarAlInicio en lista con varios nodos | 5 | OK |
+| Extra | Operaciones mezcladas | 4 | OK |
+
+- La demostración con el historial de Lola imprimió las tres atenciones en orden cronológico (02/02, 15/03 y 20/05) aunque la vacunación se agregó al inicio, y el costo total fue de $275.000 en 3 atenciones.
