@@ -218,3 +218,49 @@ Para saltarse un nodo hace falta conocer el nodo anterior, porque cada nodo solo
 - Eliminar el único nodo: cabeza y cola pasan a null y tamanio a 0 (se cumplen el caso 1 y el caso 3 a la vez).
 - Eliminar en una lista vacía: no hay nada que borrar; se devuelve null y no cambia nada.
 - Eliminar algo que no existe: se recorre toda la lista, se devuelve null y no cambia nada.
+
+## Resultado de las pruebas — Puntos 4 y 5, minireto 3 del día 1
+
+- Ejecuté pruebas/modificaciones.js con los seis casos borde pedidos y varios casos adicionales.
+- Después de cada operación se comprobó el orden de los datos, que cabeza apunta al primero, que cola apunta al último nodo real, que cola.siguiente es null y que tamanio coincide con la cantidad real de nodos.
+
+| Caso | Qué se probó | Resultado |
+|---|---|---|
+| 1 | Eliminar en una lista vacía: devuelve null y la lista sigue vacía | OK |
+| 2 | Eliminar el único nodo: cabeza y cola quedan en null y la lista sigue funcionando | OK |
+| 3 | Eliminar la cabeza: la nueva cabeza es el segundo nodo | OK |
+| 4 | Eliminar la cola: la nueva cola es el penúltimo nodo y agregarAlFinal sigue funcionando | OK |
+| 5 | Eliminar algo que no existe: devuelve null y la lista no cambia | OK |
+| 6 | Insertar después de la cola: la cola se actualiza y agregarAlFinal sigue funcionando | OK |
+
+- Casos adicionales: eliminar un nodo intermedio, vaciar la lista uno por uno, insertar en el medio, insertar sin coincidencia o en lista vacía (devuelve false), duplicados (se elimina solo el primero) y búsqueda.
+- Demostración con el historial de Lola: la desparasitación quedó entre el 02/02 y el 15/03, el control de peso duplicado se eliminó una sola vez, el total bajó de $400.000 a $390.000 y la última vacunación es la del 10/08.
+- Resultado: 40 verificaciones, 0 con fallas (TODO OK).
+
+## Complejidad de cada operación — Punto 6, minireto 3 del día 1
+
+n = cantidad de nodos. El espacio es la memoria adicional que usa la operación.
+
+| Operación | Tiempo | Espacio | Justificación |
+|---|---|---|---|
+| buscar | O(n) en el peor caso (O(1) si está en la cabeza) | O(1) | Un while que se detiene en el primer nodo que cumple. Si no existe, recorre todos. |
+| buscarUltimo | O(n) siempre | O(1) | Debe recorrer toda la lista porque el último que cumple puede estar en la cola. |
+| insertarDespuesDe | O(n) en el peor caso | O(1) | Buscar el nodo cuesta O(n); enlazar el nuevo es O(1) (dos asignaciones). Es O(1) solo si el nodo está al principio. |
+| eliminar | O(n) en el peor caso | O(1) | Buscar con los punteros anterior y actual cuesta O(n); saltarse el nodo es O(1). |
+| eliminar la cabeza | O(1) | O(1) | No hay que buscar el anterior: cabeza = cabeza.siguiente. |
+| eliminar la cola | O(n) | O(1) | Hay que recorrer toda la lista para encontrar el penúltimo nodo. |
+| agregarAlFinal / agregarAlInicio | O(1) | O(1) | Ya implementadas: usan cola y cabeza. |
+
+### Por qué eliminar la cola requiere recorrer la lista
+
+- Cada nodo solo guarda una flecha hacia el siguiente. No existe ninguna flecha hacia atrás, y la cola no sabe quién es su anterior.
+- Para eliminar la cola hay que hacer dos cosas: (1) que el penúltimo nodo apunte a null y (2) que cola pase a ser el penúltimo.
+- El penúltimo solo se puede encontrar empezando desde la cabeza y avanzando hasta el nodo cuyo siguiente es la cola. Con n nodos son n − 1 pasos: O(n).
+- Tener la referencia cola no ayuda. Sirve para llegar al último nodo rápido (agregarAlFinal es O(1)), pero no para retroceder al penúltimo.
+- Por eso hay una asimetría: avanzar es instantáneo (agregar al final, eliminar la cabeza), pero retroceder cuesta.
+- Cómo se evitaría: con una lista doblemente enlazada, donde cada nodo guarda también una flecha anterior. Eliminar la cola sería O(1), a cambio de una referencia más por nodo y más asignaciones en cada inserción y eliminación.
+
+### Cómo se evita dejar el historial cortado
+- insertarDespuesDe: primero se enlaza el nuevo nodo con el siguiente (nuevo.siguiente = actual.siguiente) y solo después se redirige el nodo encontrado. Al revés, se perdería el resto de la lista.
+- eliminar: el nodo anterior se salta el eliminado (anterior.siguiente = actual.siguiente), y el eliminado queda con siguiente = null.
+- Siempre se actualizan cabeza y cola cuando el nodo tocado es la cabeza o la cola, y la regla "cabeza es null si y solo si cola es null si y solo si tamanio es 0" se mantiene.
