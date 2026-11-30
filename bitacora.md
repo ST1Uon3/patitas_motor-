@@ -172,3 +172,49 @@ n = cantidad de nodos de la lista. El espacio es la memoria adicional que usa el
 | Extra | Operaciones mezcladas | 4 | OK |
 
 - La demostración con el historial de Lola imprimió las tres atenciones en orden cronológico (02/02, 15/03 y 20/05) aunque la vacunación se agregó al inicio, y el costo total fue de $275.000 en 3 atenciones.
+
+---
+
+# SEMANA 2 — DÍA 1 — MINIRETO 3
+Búsqueda, inserción después de un nodo y eliminación.
+
+## Dibujos previos de eliminación — Punto 3, minireto 3 del día 1
+
+Para saltarse un nodo hace falta conocer el nodo anterior, porque cada nodo solo conoce a su siguiente. Por eso el recorrido lleva dos referencias: anterior y actual.
+
+### Caso 1: eliminar la cabeza
+
+    Antes:    cabeza ──► [A|→] ──► [B|→] ──► [C|null] ◄── cola          tamanio: 3
+
+    Después:  cabeza ──► [B|→] ──► [C|null] ◄── cola                    tamanio: 2
+              [A|null]  (suelto: ya nadie apunta a él)
+
+- Cambian: cabeza (A a B) y tamanio.
+- No cambian: cola ni los demás enlaces.
+- No hay nodo anterior: anterior vale null.
+
+### Caso 2: eliminar un nodo intermedio (B)
+
+    Antes:    cabeza ──► [A|→] ──► [B|→] ──► [C|null] ◄── cola          tamanio: 3
+
+    Después:  cabeza ──► [A|→] ──────────► [C|null] ◄── cola            tamanio: 2
+              [B|null]  (suelto)
+
+- Cambia: A.siguiente (de B a C) y tamanio. A "se salta" a B.
+- No cambian: cabeza ni cola.
+
+### Caso 3: eliminar la cola (C)
+
+    Antes:    cabeza ──► [A|→] ──► [B|→] ──► [C|null] ◄── cola          tamanio: 3
+
+    Después:  cabeza ──► [A|→] ──► [B|null] ◄── cola                    tamanio: 2
+              [C|null]  (suelto)
+
+- Cambian: B.siguiente (de C a null), cola (de C a B) y tamanio.
+- No cambia: cabeza.
+- Para llegar a B (el penúltimo) hay que recorrer la lista desde la cabeza.
+
+### Casos extremos
+- Eliminar el único nodo: cabeza y cola pasan a null y tamanio a 0 (se cumplen el caso 1 y el caso 3 a la vez).
+- Eliminar en una lista vacía: no hay nada que borrar; se devuelve null y no cambia nada.
+- Eliminar algo que no existe: se recorre toda la lista, se devuelve null y no cambia nada.
