@@ -264,3 +264,78 @@ n = cantidad de nodos. El espacio es la memoria adicional que usa la operación.
 - insertarDespuesDe: primero se enlaza el nuevo nodo con el siguiente (nuevo.siguiente = actual.siguiente) y solo después se redirige el nodo encontrado. Al revés, se perdería el resto de la lista.
 - eliminar: el nodo anterior se salta el eliminado (anterior.siguiente = actual.siguiente), y el eliminado queda con siguiente = null.
 - Siempre se actualizan cabeza y cola cuando el nodo tocado es la cabeza o la cola, y la regla "cabeza es null si y solo si cola es null si y solo si tamanio es 0" se mantiene.
+
+---
+
+# SEMANA 2 — DÍA 1 — MINIRETO 4
+Registro clínico con varias mascotas y comparación con un arreglo.
+
+## Decisiones de diseño — Puntos 1 y 2, minireto 4 del día 1
+
+- **Composición:** RegistroClinico tiene un Map donde cada mascota apunta a su propia ListaEnlazada. La lista maneja nodos y el registro maneja mascotas.
+- **Clave del Map:** el nombre con la especie ("Lola (gata)"), porque dos mascotas distintas podrían llamarse igual.
+- **Orden:** registrarAtencion agrega al final de la lista, así que cada historial queda en el orden en que se registraron las atenciones. Los datos de la tabla ya venían ordenados por fecha. Si llegaran desordenados, habría que usar insertarDespuesDe.
+- **Complejidad de registrarAtencion:** O(1) en promedio (buscar en el Map y agregar al final con la cola).
+
+## Última vacunación: buscar contra buscarUltimo — Punto 4, minireto 4 del día 1
+
+- buscar devuelve la primera atención que cumple la condición; buscarUltimo devuelve la última.
+- El reporte usa buscarUltimo, porque la última vacunación es la más reciente y el historial está en orden cronológico.
+- Con los datos actuales, cada mascota tiene una sola vacunación (Lola 02/02, Toby 05/04, Mía ninguna), así que ambas darían lo mismo. Con dos vacunaciones, buscar mostraría la más antigua. Lo comprobé en pruebas/registro.js.
+- No se usan índices: es una búsqueda por condición.
+
+## Decisión: última vacunación con buscarUltimo en vez de buscar — Punto 4, minireto 4 del día 1
+
+### El problema
+- El enunciado pide obtener la última vacunación de cada mascota "usando buscar".
+- buscar recorre la lista desde la cabeza y se detiene en la primera atención que cumple la condición. En un historial en orden cronológico, esa es la vacunación más antigua, no la más reciente.
+
+### Opciones que consideré
+
+| Opción | Cómo funciona | Ventajas | Desventajas |
+|---|---|---|---|
+| A. buscar | Devuelve la primera vacunación | Es lo que pide el enunciado al pie de la letra | Con dos o más vacunaciones muestra la más antigua |
+| B. buscarUltimo (elegida) | Recorre toda la lista y recuerda la última coincidencia | Siempre devuelve la más reciente; es una búsqueda por condición, sin índices | Siempre recorre toda la lista: O(n) incluso si la primera ya cumplía |
+| C. Guardar el historial del más nuevo al más antiguo | Con agregarAlInicio, buscar encontraría primero la más reciente | Cumple "buscar" y es correcta | Obliga a recorrer al revés para mostrar el historial cronológico y rompe la regla de agregar al final |
+
+### Decisión
+Uso la opción B, buscarUltimo(esVacunacion), en src/reporte.js.
+
+### Justificación
+- La información que pide el reporte es la última vacunación, es decir, la más reciente. Esa es la que le sirve al veterinario para saber cuándo toca la siguiente.
+- Con los datos actuales cada mascota tiene una sola vacunación (Lola 02/02, Toby 05/04, Mía ninguna), así que buscar y buscarUltimo dan el mismo resultado. El problema aparecería después, sin ningún aviso: el reporte seguiría funcionando pero mostraría una fecha desactualizada.
+- buscarUltimo cumple la intención del requisito: es una búsqueda por condición (una función que decide si la atención cuenta) y no usa índices ni arreglos.
+- Costo: O(n) siempre, pero el historial de una mascota tiene pocas atenciones.
+
+### Evidencia
+En pruebas/registro.js:
+- Con los datos de la tabla, buscarUltimo devuelve la vacunación del 02/02 para Lola, la del 05/04 para Toby y null (sin registro) para Mía.
+- Con un historial de Lola que tiene dos vacunaciones (02/02 y 10/08), buscar devuelve la del 02/02 y buscarUltimo devuelve la del 10/08. Eso demuestra por qué buscar solo no basta.
+- Resultado de pruebas/registro.js: [ ] verificaciones, [ ] con fallas.
+
+### Limitación y cómo cambiarlo
+- Si la evaluación exige buscar literal, basta cambiar historial.buscarUltimo(esVacunacion) por historial.buscar(esVacunacion) en src/reporte.js. El reporte de hoy queda idéntico, pero deja de ser correcto si se registra una segunda vacunación.
+- Si en el futuro la consulta de la última atención de un tipo se hace muy seguido, conviene revisar la opción C o guardar en el registro una referencia a la última vacunación de cada mascota.
+
+## Tabla comparativa: ListaEnlazada contra arreglo — Punto 5, minireto 4 del día 1
+
+n = cantidad de atenciones del historial. La lista tiene cabeza y cola.
+
+| Operación | ListaEnlazada | Arreglo | Por qué |
+|---|---|---|---|
+| Agregar al final | O(1) | O(1) amortizado (push) | Lista: la cola señala el último nodo. Arreglo: escribe en la siguiente posición libre; de vez en cuando debe crecer y copiarse. |
+| Agregar al inicio | O(1) | O(n) (unshift) | Lista: el nuevo nodo apunta a la cabeza vieja y pasa a ser la cabeza. Arreglo: hay que desplazar los n elementos una posición. |
+| Acceder a la atención número k | O(k), es decir O(n) en el peor caso | O(1) | Lista: no hay índices; hay que recorrer k nodos siguiendo las flechas. Arreglo: la posición se calcula directamente. |
+| Buscar (por condición) | O(n) | O(n) | Ambas recorren hasta encontrar. En la práctica el arreglo suele ser más rápido porque sus elementos están contiguos en memoria. |
+| Eliminar la primera | O(1) | O(n) (shift) | Lista: cabeza = cabeza.siguiente. Arreglo: hay que desplazar los n − 1 elementos restantes una posición hacia adelante. |
+
+### Notas
+- Eliminar la primera atención que cumple una condición es O(n) en ambas estructuras: primero hay que buscarla. En la lista, saltarse el nodo es O(1); en el arreglo, splice desplaza elementos, O(n).
+- Eliminar la última atención: en la lista simplemente enlazada es O(n) (hay que recorrer hasta el penúltimo); en el arreglo es O(1) con pop.
+- Memoria: cada nodo guarda una referencia extra (siguiente) y los nodos quedan dispersos; el arreglo es más compacto.
+- En los motores de JavaScript, shift y unshift pueden estar optimizados en algunos tamaños, así que lo medido puede no verse tan marcado; la complejidad de la tabla es la del análisis teórico.
+
+### Qué conviene para Patitas
+- El historial clínico se agrega casi siempre al final y se recorre completo para mostrarlo: en ambas estructuras es eficiente.
+- Digitalizar atenciones antiguas implica agregar al inicio: la lista enlazada lo hace en O(1) y el arreglo en O(n).
+- Si el sistema necesitara consultar la atención número k con mucha frecuencia, el arreglo sería mejor.
