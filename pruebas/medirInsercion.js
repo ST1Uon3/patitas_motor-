@@ -1,5 +1,5 @@
-const ListaEnlazada = require("../src/ListaEnlazada");
-const Nodo = require("../src/Nodo");
+const ListaEnlazada = require("../src/listaEnlazada");
+const Nodo = require("../src/nodo");
 
 // Versión lenta, solo para comparar: recorre toda la lista para llegar al final (O(n))
 function agregarAlFinalRecorriendo(lista, dato) {

@@ -1,4 +1,4 @@
-const ListaEnlazada = require("../src/ListaEnlazada");
+const ListaEnlazada = require("../src/listaEnlazada");
 
 let verificaciones = 0;
 let fallos = 0;

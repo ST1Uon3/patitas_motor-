@@ -51,7 +51,61 @@ class ListaEnlazada {
     return datos;
   }
 
-    // O(1): no hay primer nodo
+  buscar(condicion) {
+    let actual = this.cabeza;
+    while (actual !== null) {
+      if (condicion(actual.dato)) return actual.dato;
+      actual = actual.siguiente;
+    }
+    return null;
+  }
+
+  buscarUltimo(condicion) {
+    let actual = this.cabeza;
+    let encontrado = null;
+    while (actual !== null) {
+      if (condicion(actual.dato)) encontrado = actual.dato;
+      actual = actual.siguiente;
+    }
+    return encontrado;
+  }
+
+  insertarDespuesDe(condicion, dato) {
+    let actual = this.cabeza;
+    while (actual !== null && !condicion(actual.dato)) {
+      actual = actual.siguiente;
+    }
+    if (actual === null) return false;
+
+    const nuevo = new Nodo(dato);
+    nuevo.siguiente = actual.siguiente;
+    actual.siguiente = nuevo;
+    if (this.cola === actual) this.cola = nuevo;
+    this.tamanio++;
+    return true;
+  }
+
+  eliminar(condicion) {
+    let anterior = null;
+    let actual = this.cabeza;
+    while (actual !== null && !condicion(actual.dato)) {
+      anterior = actual;
+      actual = actual.siguiente;
+    }
+    if (actual === null) return null;
+
+    if (anterior === null) {
+      this.cabeza = actual.siguiente;
+    } else {
+      anterior.siguiente = actual.siguiente;
+    }
+    if (this.cola === actual) this.cola = anterior;
+    actual.siguiente = null;
+    this.tamanio--;
+    return actual.dato;
+  }
+
+  // O(1): no hay primer nodo
   estaVacia() {
     return this.cabeza === null;
   }

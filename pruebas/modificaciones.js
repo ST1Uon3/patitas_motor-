@@ -1,4 +1,4 @@
-const ListaEnlazada = require("../src/ListaEnlazada");
+const ListaEnlazada = require("../src/listaEnlazada");
 const { verificar, comprobar, resumen } = require("./ayudas");
 
 // Arma una lista con agregarAlFinal (esa operación ya se probó en lista.js)
