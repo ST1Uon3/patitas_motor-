@@ -151,8 +151,8 @@ n = cantidad de nodos de la lista. El espacio es la memoria adicional que usa el
 - Eliminar el último nodo: aunque la cola lo señala, para dejar la cola en el penúltimo nodo habría que recorrer desde la cabeza (todavía no se implementa).
 
 ### Evidencia medida (pruebas/medirInsercion.js)
-- Con cola, el tiempo por inserción se mantiene casi igual con 10.000, 100.000 y 1.000.000 de elementos: 0.19 µs, 0.194 µs y 0.168 µs.
-- Recorriendo la lista hasta el final, al duplicar n el tiempo total se multiplicó por ≈ [ ].
+- Con cola, el tiempo por inserción se mantuvo casi igual con 10.000, 100.000 y 1.000.000 de elementos: 0.067 µs, 0.072 µs y 0.058 µs.
+- Recorriendo la lista hasta el final, al duplicar n el tiempo total creció 3.84× y 3.99×: 5.000 elementos tomaron 13.24 ms, 10.000 tomaron 50.8 ms y 20.000 tomaron 202.69 ms, consistente con O(n²).
 
 ## Resultado de las pruebas — Punto 6, minireto 2 del día 1
 
@@ -277,45 +277,13 @@ Registro clínico con varias mascotas y comparación con un arreglo.
 - **Orden:** registrarAtencion agrega al final de la lista, así que cada historial queda en el orden en que se registraron las atenciones. Los datos de la tabla ya venían ordenados por fecha. Si llegaran desordenados, habría que usar insertarDespuesDe.
 - **Complejidad de registrarAtencion:** O(1) en promedio (buscar en el Map y agregar al final con la cola).
 
-## Última vacunación: buscar contra buscarUltimo — Punto 4, minireto 4 del día 1
+## Última vacunación con buscar — Punto 4, minireto 4 del día 1
 
-- buscar devuelve la primera atención que cumple la condición; buscarUltimo devuelve la última.
-- El reporte usa buscarUltimo, porque la última vacunación es la más reciente y el historial está en orden cronológico.
-- Con los datos actuales, cada mascota tiene una sola vacunación (Lola 02/02, Toby 05/04, Mía ninguna), así que ambas darían lo mismo. Con dos vacunaciones, buscar mostraría la más antigua. Lo comprobé en pruebas/registro.js.
-- No se usan índices: es una búsqueda por condición.
-
-## Decisión: última vacunación con buscarUltimo en vez de buscar — Punto 4, minireto 4 del día 1
-
-### El problema
-- El enunciado pide obtener la última vacunación de cada mascota "usando buscar".
-- buscar recorre la lista desde la cabeza y se detiene en la primera atención que cumple la condición. En un historial en orden cronológico, esa es la vacunación más antigua, no la más reciente.
-
-### Opciones que consideré
-
-| Opción | Cómo funciona | Ventajas | Desventajas |
-|---|---|---|---|
-| A. buscar | Devuelve la primera vacunación | Es lo que pide el enunciado al pie de la letra | Con dos o más vacunaciones muestra la más antigua |
-| B. buscarUltimo (elegida) | Recorre toda la lista y recuerda la última coincidencia | Siempre devuelve la más reciente; es una búsqueda por condición, sin índices | Siempre recorre toda la lista: O(n) incluso si la primera ya cumplía |
-| C. Guardar el historial del más nuevo al más antiguo | Con agregarAlInicio, buscar encontraría primero la más reciente | Cumple "buscar" y es correcta | Obliga a recorrer al revés para mostrar el historial cronológico y rompe la regla de agregar al final |
-
-### Decisión
-Uso la opción B, buscarUltimo(esVacunacion), en src/reporte.js.
-
-### Justificación
-- La información que pide el reporte es la última vacunación, es decir, la más reciente. Esa es la que le sirve al veterinario para saber cuándo toca la siguiente.
-- Con los datos actuales cada mascota tiene una sola vacunación (Lola 02/02, Toby 05/04, Mía ninguna), así que buscar y buscarUltimo dan el mismo resultado. El problema aparecería después, sin ningún aviso: el reporte seguiría funcionando pero mostraría una fecha desactualizada.
-- buscarUltimo cumple la intención del requisito: es una búsqueda por condición (una función que decide si la atención cuenta) y no usa índices ni arreglos.
-- Costo: O(n) siempre, pero el historial de una mascota tiene pocas atenciones.
-
-### Evidencia
-En pruebas/registro.js:
-- Con los datos de la tabla, buscarUltimo devuelve la vacunación del 02/02 para Lola, la del 05/04 para Toby y null (sin registro) para Mía.
-- Con un historial de Lola que tiene dos vacunaciones (02/02 y 10/08), buscar devuelve la del 02/02 y buscarUltimo devuelve la del 10/08. Eso demuestra por qué buscar solo no basta.
-- Resultado de pruebas/registro.js: [ ] verificaciones, [ ] con fallas.
-
-### Limitación y cómo cambiarlo
-- Si la evaluación exige buscar literal, basta cambiar historial.buscarUltimo(esVacunacion) por historial.buscar(esVacunacion) en src/reporte.js. El reporte de hoy queda idéntico, pero deja de ser correcto si se registra una segunda vacunación.
-- Si en el futuro la consulta de la última atención de un tipo se hace muy seguido, conviene revisar la opción C o guardar en el registro una referencia a la última vacunación de cada mascota.
+- El reporte utiliza `buscar` con una condición sobre el motivo, sin acceder por índices.
+- En los datos proporcionados cada mascota tiene como máximo una vacunación: Lola (02/02), Toby (05/04) y Mía (sin registro). Por eso la coincidencia de `buscar` es la vacunación que se muestra.
+- `buscar` devuelve la primera coincidencia; si se agregan varias vacunaciones en orden cronológico, devolverá la más antigua. `buscarUltimo` está disponible para obtener la coincidencia más reciente en ese caso.
+- Las pruebas de `pruebas/registro.js` verifican ambos comportamientos, incluidos dos registros de vacunación para una misma mascota.
+- Resultado de `pruebas/registro.js`: 18 verificaciones, 0 con fallas.
 
 ## Tabla comparativa: ListaEnlazada contra arreglo — Punto 5, minireto 4 del día 1
 

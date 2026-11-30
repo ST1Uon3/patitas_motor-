@@ -1,20 +1,67 @@
-# Patitas – Motor de historial clínico
+# Patitas – Motor de historial clínico (v0.1)
 
-Proyecto de la clínica veterinaria Patitas. Representa el historial de atenciones de una mascota como una **lista enlazada**: cada atención es un nodo que apunta a la siguiente.
+Programa en JavaScript (Node.js) para la clínica veterinaria Patitas. Guarda el historial de atenciones de cada mascota y genera un reporte por consola con las atenciones en orden cronológico, el número de atenciones, el costo total y la última vacunación de cada una.
+
+El historial de cada mascota se guarda en una **lista enlazada** programada desde cero, no en un arreglo.
 
 ## Requisitos
-- Node.js 18 o superior
+
+- **Node.js 18 o superior** (https://nodejs.org). Para comprobar la versión: `node --version`
+- **Git**, solo para clonar el repositorio.
+- No hay dependencias externas: no hace falta `npm install`.
+
+## Instalación
+
+    git clone https://github.com/ST1Uon3/patitas_motor-.git
+    cd patitas_motor-
 
 ## Cómo ejecutarlo
 
-    node pruebas/nodos.js
-    node pruebas/enlacePerdido.js
-    node pruebas/modificaciones.js
+Reporte con las atenciones digitalizadas de Lola, Toby y Mía:
 
-## Estructura
-- `src/Nodo.js`: clase Nodo (dato y siguiente)
-- `pruebas/nodos.js`: tres atenciones de Lola enlazadas y recorridas con while
-- `pruebas/enlacePerdido.js`: qué pasa cuando se pierde un enlace
-- `bitacora.md`: diagramas y explicaciones
-- `pruebas/ayudas.js`: funciones de verificación compartidas por las pruebas
-- `pruebas/modificaciones.js`: pruebas de búsqueda, inserción después de un nodo y eliminación
+    node src/reporte.js
+
+Si en Windows las tildes se ven raras, ejecuta antes `chcp 65001`.
+
+### Pruebas
+
+    node pruebas/nodos.js              (tres nodos enlazados a mano)
+    node pruebas/enlacePerdido.js      (qué pasa si se pierde un enlace)
+    node pruebas/lista.js              (inserción al inicio y al final)
+    node pruebas/modificaciones.js     (búsqueda, inserción después de un nodo y eliminación)
+    node pruebas/registro.js           (registro clínico y última vacunación)
+    node pruebas/compararEstructuras.js (lista enlazada contra arreglo, con mediciones)
+
+Las pruebas con verificaciones automáticas terminan en `TODO OK` si todo está bien; los scripts de demostración y medición muestran sus resultados.
+
+## Estructuras que contiene
+
+| Estructura | Archivo | Qué hace |
+|---|---|---|
+| `nodo` | `src/nodo.js` | Una atención (dato) y una flecha al siguiente nodo |
+| `ListaEnlazada` | `src/listaEnlazada.js` | Lista con cabeza y cola. Inserción al inicio y al final en O(1), recorrido con callback, búsqueda, inserción después de un nodo y eliminación |
+| `RegistroClinico` | `src/RegistroClinico.js` | Un `Map` de mascota a su `ListaEnlazada` (composición) |
+
+## Estructura del proyecto
+
+    patitas-motor/
+    ├── src/
+    │   ├── nodo.js               nodo de la lista
+    │   ├── listaEnlazada.js      lista enlazada con cabeza y cola
+    │   ├── RegistroClinico.js    un historial por mascota
+    │   ├── datos.js              atenciones digitalizadas
+    │   └── reporte.js            reporte por consola (punto de entrada)
+    ├── pruebas/                  pruebas de cada estructura
+    ├── bitacora.md               diagramas, complejidad y comparaciones
+    └── README.md                 este documento
+
+## Decisiones importantes
+
+- La clave de cada historial es el nombre con la especie ("Lola (gata)"), porque dos mascotas podrían llamarse igual.
+- Las atenciones se agregan al final, así que cada historial queda en el orden en que se registran.
+- La vacunación se encuentra con `buscar`, sin índices. Con los datos actuales hay como máximo una por mascota; si no hay ninguna, el reporte dice "sin registro".
+- Una atención con costo $0 (por ejemplo, un control incluido en una cirugía) cuenta como atención.
+
+## Versiones
+
+- **v0.1**: registro clínico con varias mascotas, reporte por consola y comparación entre lista enlazada y arreglo.
