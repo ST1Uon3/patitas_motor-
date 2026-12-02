@@ -175,7 +175,7 @@ n = cantidad de nodos de la lista. El espacio es la memoria adicional que usa el
 
 ---
 
-# SEMANA 2 — DÍA 1 — MINIRETO 3
+# SEMANA 2 — DÍA 1 — MINIRETO 3 (opcional)
 Búsqueda, inserción después de un nodo y eliminación.
 
 ## Dibujos previos de eliminación — Punto 3, minireto 3 del día 1
@@ -267,7 +267,7 @@ n = cantidad de nodos. El espacio es la memoria adicional que usa la operación.
 
 ---
 
-# SEMANA 2 — DÍA 1 — MINIRETO 4
+# SEMANA 2 — DÍA 1 — MINIRETO 4 (opcional)
 Registro clínico con varias mascotas y comparación con un arreglo.
 
 ## Decisiones de diseño — Puntos 1 y 2, minireto 4 del día 1
@@ -307,3 +307,52 @@ n = cantidad de atenciones del historial. La lista tiene cabeza y cola.
 - El historial clínico se agrega casi siempre al final y se recorre completo para mostrarlo: en ambas estructuras es eficiente.
 - Digitalizar atenciones antiguas implica agregar al inicio: la lista enlazada lo hace en O(1) y el arreglo en O(n).
 - Si el sistema necesitara consultar la atención número k con mucha frecuencia, el arreglo sería mejor.
+
+---
+
+# SEMANA 2 — DÍA 1 — MINIRETO 5
+Cola (FIFO) basada en nodos para el orden de llegada en recepción.
+
+## Dibujo previo: estado de la cola — Punto 1, minireto 5 del día 1
+
+Notación: [Lola|→] es un nodo con su dato y su flecha siguiente. Se encola por el final y se desencola por el frente.
+
+### Estado 0: cola vacía
+
+    frente: null    final: null    tamanio: 0
+
+### Estado 1: encolar a Lola
+
+    frente ──► [Lola|null] ◄── final             tamanio: 1
+
+- Cambian: frente (null a Lola), final (null a Lola) y tamanio.
+- En una cola vacía, el primer nodo es a la vez frente y final.
+
+### Estado 2: encolar a Toby
+
+    frente ──► [Lola|→] ──► [Toby|null] ◄── final        tamanio: 2
+
+- Cambian: Lola.siguiente (null a Toby), final (Lola a Toby) y tamanio.
+- No cambia: frente.
+
+### Estado 3: encolar a Mía
+
+    frente ──► [Lola|→] ──► [Toby|→] ──► [Mía|null] ◄── final        tamanio: 3
+
+- Cambian: Toby.siguiente (null a Mía), final (Toby a Mía) y tamanio.
+- No cambia: frente.
+
+### Estado 4: desencolar una vez (sale Lola)
+
+    antes:    frente ──► [Lola|→] ──► [Toby|→] ──► [Mía|null] ◄── final
+    después:  frente ──► [Toby|→] ──► [Mía|null] ◄── final         tamanio: 2
+              [Lola|null]  (suelto: ya salió de la fila)
+
+- Cambian: frente (Lola a Toby) y tamanio.
+- No cambia: final.
+- El nodo que sale se devuelve y se desconecta (su siguiente queda en null).
+
+### Casos borde
+- Desencolar la cola vacía: devuelve null y no cambia nada.
+- Desencolar cuando queda un solo nodo: frente pasa a null y, como la cola quedó vacía, final también debe pasar a null.
+- Regla que debe cumplirse siempre: frente es null si y solo si final es null si y solo si tamanio es 0.
