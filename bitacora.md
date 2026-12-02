@@ -410,3 +410,70 @@ n = cantidad de turnos en la fila.
 
 ### Conclusión
 Para una fila de recepción, donde solo se agrega al final y se saca del frente, la Cola de nodos es la estructura adecuada: mantiene O(1) en las dos operaciones, mientras que el arreglo con shift se vuelve lento a medida que crece la fila.
+
+---
+
+# SEMANA 2 — DÍA 1 — MINIRETO 6 (opcional)
+Dos colas con prioridad y simulación de la mañana del sábado.
+
+## Decisiones de diseño — Puntos 1 y 2, minireto 6 del día 1
+
+- **Dos colas:** Recepcion tiene una Cola de urgencias y otra de generales. Cada una respeta el orden de llegada y llamarSiguiente() siempre mira primero las urgencias.
+- **Sin interrupciones:** una atención que ya empezó no se interrumpe aunque llegue una urgencia.
+- **Misma hora:** quien llega justo en el minuto en que el consultorio queda libre cuenta como ya llegado y se registra antes de llamar al siguiente.
+- **Consultorio ocioso:** si nadie espera, el consultorio queda libre hasta la próxima llegada.
+- **Reloj:** los eventos se calculan en minutos desde las 00:00 (8:00 = 480). La simulación salta de evento en evento en vez de contar minuto a minuto.
+- **Complejidad:** registrarLlegada y llamarSiguiente son O(1). La simulación es O(n log n): ordenar las llegadas cuesta O(n log n) y el recorrido es O(n).
+
+## Cálculo manual del orden de atención — Punto 2, minireto 6 del día 1
+
+Cada atención dura 20 minutos y hay un solo consultorio. Una atención ya iniciada no se interrumpe.
+
+Llegadas:
+
+| Hora | Mascota | Tipo |
+|---|---|---|
+| 8:00 | Toby | General |
+| 8:05 | Max | General |
+| 8:10 | Luna | Urgencia |
+| 8:20 | Simón | General |
+| 8:25 | Kira | Urgencia |
+| 8:40 | Nala | General |
+| 9:00 | Rocky | Urgencia |
+
+Cada vez que el consultorio queda libre, se registra a quien ya llegó (incluida la llegada justo en ese minuto) y se llama al siguiente:
+
+| Consultorio libre | Han llegado | Urgencias esperando | Generales esperando | Se llama a | Atención |
+|---|---|---|---|---|---|
+| 8:00 | Toby | (ninguna) | Toby | Toby (no hay urgencias esperando) | 8:00 a 8:20 |
+| 8:20 | Max (8:05), Luna (8:10), Simón (8:20) | Luna | Max, Simón | Luna (las urgencias van primero) | 8:20 a 8:40 |
+| 8:40 | Kira (8:25), Nala (8:40) | Kira | Max, Simón, Nala | Kira | 8:40 a 9:00 |
+| 9:00 | Rocky (9:00) | Rocky | Max, Simón, Nala | Rocky | 9:00 a 9:20 |
+| 9:20 | (nadie nuevo) | (ninguna) | Max, Simón, Nala | Max | 9:20 a 9:40 |
+| 9:40 | (nadie nuevo) | (ninguna) | Simón, Nala | Simón | 9:40 a 10:00 |
+| 10:00 | (nadie nuevo) | (ninguna) | Nala | Nala | 10:00 a 10:20 |
+
+**Orden de atención:** Toby, Luna, Kira, Rocky, Max, Simón, Nala.
+
+Tiempos de espera (hora de atención menos hora de llegada):
+
+| Mascota | Tipo | Llegada | Atención | Espera |
+|---|---|---|---|---|
+| Toby | General | 8:00 | 8:00 | 0 min |
+| Luna | Urgencia | 8:10 | 8:20 | 10 min |
+| Kira | Urgencia | 8:25 | 8:40 | 15 min |
+| Rocky | Urgencia | 9:00 | 9:00 | 0 min |
+| Max | General | 8:05 | 9:20 | 75 min |
+| Simón | General | 8:20 | 9:40 | 80 min |
+| Nala | General | 8:40 | 10:00 | 80 min |
+
+**Promedios:**
+- Urgencias: (10 + 15 + 0) / 3 = 25 / 3 = 8,33 minutos.
+- Generales: (0 + 75 + 80 + 80) / 4 = 235 / 4 = 58,75 minutos.
+- El consultorio termina de atender a las 10:20.
+
+### Observaciones
+- Toby, que es general, se atiende primero: a las 8:00 todavía no había llegado ninguna urgencia. La política dice que las urgencias van antes que las generales que están esperando, no que una general no pueda atenderse si no hay nadie más.
+- Luna es una urgencia, pero espera 10 minutos porque Toby ya estaba en el consultorio.
+- Las consultas generales esperan muchísimo (más de una hora) porque mientras llegan urgencias se les pasa por delante.
+- Casos de llegada en el mismo minuto: Simón (8:20), Nala (8:40) y Rocky (9:00) llegan justo cuando el consultorio queda libre. Cuentan como ya llegados. Con Rocky es crítico: a las 9:00 debe pasar antes que Max, que lleva esperando desde las 8:05.
