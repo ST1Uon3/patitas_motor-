@@ -22,6 +22,8 @@ Reporte con las atenciones digitalizadas de Lola, Toby y Mía:
     node src/reporte.js
 
 Si en Windows las tildes se ven raras, ejecuta antes `chcp 65001`.
+    node src/simulacion.js         (simula la mañana del sábado con dos colas)
+    node pruebas/recepcion.js      (prueba la prioridad de urgencias y la simulación)
 
 ### Pruebas
 
@@ -44,6 +46,7 @@ Las pruebas con verificaciones automáticas terminan en `TODO OK` si todo está 
 | `ListaEnlazada` | `src/listaEnlazada.js` | Lista con cabeza y cola. Inserción al inicio y al final en O(1), recorrido con callback, búsqueda, inserción después de un nodo y eliminación |
 | `RegistroClinico` | `src/RegistroClinico.js` | Un `Map` de mascota a su `ListaEnlazada` (composición) |
 | `Cola` | `src/cola.js` | Cola FIFO con frente y final; encolar y desencolar en O(1) |
+| `Recepcion` | `src/recepcion.js` | Dos colas (urgencias y generales): las urgencias se atienden primero |
 
 ## Estructura del proyecto
 
@@ -54,6 +57,8 @@ Las pruebas con verificaciones automáticas terminan en `TODO OK` si todo está 
     │   ├── listaEnlazada.js      lista enlazada con cabeza y cola
     │   ├── RegistroClinico.js    un historial por mascota
     │   ├── datos.js              atenciones digitalizadas
+    │   ├── recepcion.js          recepción con prioridad de urgencias
+    │   ├── simulacion.js         simulación de la mañana del sábado
     │   └── reporte.js            reporte por consola (punto de entrada)
     ├── pruebas/                  pruebas de cada estructura
     ├── bitacora.md               diagramas, complejidad y comparaciones
