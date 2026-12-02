@@ -356,3 +356,57 @@ Notación: [Lola|→] es un nodo con su dato y su flecha siguiente. Se encola po
 - Desencolar la cola vacía: devuelve null y no cambia nada.
 - Desencolar cuando queda un solo nodo: frente pasa a null y, como la cola quedó vacía, final también debe pasar a null.
 - Regla que debe cumplirse siempre: frente es null si y solo si final es null si y solo si tamanio es 0.
+
+## Comparación: Cola de nodos contra arreglo con push y shift — Puntos 5 y 6, minireto 5 del día 1
+
+Medido con console.time en mi computador (Linux, Node.js), con turnos como objetos { mascota, tutor, horaLlegada, motivo }. En las dos implementaciones el tiempo incluye crear cada turno.
+
+### Medición
+
+| Turnos | Cola: encolar | Arreglo: push | Cola: desencolar | Arreglo: shift |
+|---|---|---|---|---|
+| 25.000 | 22,13 ms | 5,23 ms | 2,42 ms | 29,15 ms |
+| 50.000 | 6,13 ms | 3,89 ms | 0,80 ms | 115,70 ms |
+| 100.000 | 22,49 ms | 13,47 ms | 1,68 ms | 535,87 ms |
+
+### Lo que muestran los números
+
+**Desencolar (la operación que importa):**
+- Con 100.000 turnos, desencolar con la Cola tardó 1,68 ms y con shift tardó 535,87 ms: shift fue ≈ 319 veces más lento.
+- Procesar la fila completa (encolar y desencolar 100.000 turnos): 24,17 ms con la Cola y 549,34 ms con el arreglo, ≈ 23 veces más lento.
+- Crecimiento de shift: al duplicar los turnos, el tiempo se multiplicó por 3,97 (de 25.000 a 50.000) y por 4,63 (de 50.000 a 100.000). Al pasar de 25.000 a 100.000 (4 veces más turnos), el tiempo se multiplicó por 18,4; en un crecimiento cuadrático se espera ×16. Es el comportamiento de O(n²) en total.
+- Tiempo por cada shift: 1,17 µs, 2,31 µs y 5,36 µs. Se duplica al duplicar los turnos, es decir, cada shift cuesta O(n).
+- Tiempo por cada desencolar de la Cola: 0,097 µs, 0,016 µs y 0,017 µs. Se mantiene constante (el primer valor incluye el calentamiento del motor): es O(1).
+
+**Encolar:**
+- La Cola es más lenta que push: 22,49 ms contra 13,47 ms con 100.000 turnos y 6,13 ms contra 3,89 ms con 50.000. La diferencia viene de que la Cola crea un objeto Nodo por cada turno, y push solo guarda el turno.
+- Ambos son O(1) por operación. Los tiempos de encolar tienen ruido: el valor de 25.000 turnos en la Cola (22,13 ms) es mayor que el de 50.000 (6,13 ms) porque la primera ejecución incluye el calentamiento del motor de JavaScript, no por un crecimiento real. En 100.000 turnos influye además el recolector de basura al crear tantos objetos.
+
+**Nota:** los motores de JavaScript pueden optimizar shift en algunos casos, pero en este rango de tamaños no se notó: su tiempo creció de forma cuadrática.
+
+**Estimación (no medida):** con 1.000.000 de turnos, shift tardaría ≈ 535,87 ms × 100 ≈ 54 s, y procesar la fila con la Cola ≈ 24,17 ms × 10 ≈ 0,24 s.
+
+### Complejidad de cada operación
+
+n = cantidad de turnos en la fila.
+
+| Operación | Cola de nodos | Arreglo (push y shift) | Justificación |
+|---|---|---|---|
+| Encolar (agregar al final) | O(1) | O(1) amortizado (push) | Cola: el final señala al último nodo y solo se reasignan dos referencias. Arreglo: escribe en la siguiente posición libre; de vez en cuando debe crecer y copiarse. |
+| Desencolar (sacar el primero) | O(1) | O(n) (shift) | Cola: el frente avanza al siguiente nodo. Arreglo: hay que desplazar los n − 1 elementos restantes una posición. |
+| Ver el frente | O(1) | O(1) | Cola: frente.dato. Arreglo: arreglo[0]. |
+| Está vacía | O(1) | O(1) | Cola: frente es null. Arreglo: length es 0. |
+| Tamaño | O(1) | O(1) | Cola: contador cantidad. Arreglo: length. |
+| Procesar todos los turnos (encolar n y desencolar n) | O(n) | O(n²) | Cola: 2n operaciones de O(1). Arreglo: n desencolados de O(n) cada uno. |
+
+### Por qué hay diferencia
+- Un arreglo guarda sus elementos contiguos y los identifica por posición. Al sacar el primero, todos los demás deben moverse una posición para que el arreglo siga empezando en 0: eso cuesta O(n) cada vez.
+- La cola de nodos no tiene posiciones: cada nodo apunta al siguiente. Sacar el primero es mover la referencia frente al siguiente nodo, sin tocar los demás.
+- Con pocas personas esperando la diferencia no se nota. Con miles de turnos, el costo de shift se acumula: con 100.000 turnos fue de más de medio segundo contra menos de dos milisegundos.
+
+### Qué se paga por usar nodos
+- Una referencia extra por turno (siguiente) y un objeto Nodo por turno, lo que hace el encolado algo más lento en la práctica (≈ 1,7 veces con 100.000 turnos en mi medición).
+- No se puede acceder directamente al turno número k (habría que recorrer la fila), pero una cola solo mira el frente.
+
+### Conclusión
+Para una fila de recepción, donde solo se agrega al final y se saca del frente, la Cola de nodos es la estructura adecuada: mantiene O(1) en las dos operaciones, mientras que el arreglo con shift se vuelve lento a medida que crece la fila.
