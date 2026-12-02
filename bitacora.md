@@ -530,3 +530,124 @@ Resultado de src/simulacion.js, verificado por pruebas/recepcion.js:
 - **Riesgo:** a las 9:00 el consultorio queda libre y Rocky (urgencia) llega justo en ese minuto. Si el programa llamara al siguiente antes de registrar las llegadas de ese minuto, atendería a Max (general), con una urgencia esperando.
 - **Cómo se evita:** el while interno registra a todas las llegadas con horaLlegada <= reloj antes de llamar. Con la comparación < en vez de <=, el programa fallaría con Simón (8:20), Nala (8:40) y Rocky (9:00).
 - **Evidencia:** la posición 4 de la prueba (Rocky a las 9:00 con 0 min de espera) y la propiedad "ninguna general con una urgencia esperando".
+
+---
+
+---
+
+# SEMANA 2 — DÍA 1 — MINIRETO 7
+Pila (LIFO) y sistema de deshacer y rehacer sobre el registro clínico.
+
+## Decisión: Pila con nodos o con arreglo — Punto 1, minireto 7 del día 1
+
+| Criterio | Pila con nodos (elegida) | Pila con arreglo |
+|---|---|---|
+| apilar | O(1) estricto | O(1) amortizado (push; de vez en cuando el arreglo crece y se copia) |
+| desapilar | O(1) | O(1) (pop) |
+| verTope, estaVacia, tamanio | O(1) | O(1) |
+| vaciar | O(1) (se suelta la referencia al tope) | O(1) (asignar un arreglo nuevo) |
+| Memoria | Una referencia extra por elemento; nodos dispersos | Más compacto |
+| Velocidad en la práctica | Algo más lenta por crear un nodo por elemento | Suele ser más rápida |
+
+**Decisión:** nodos.
+
+**Justificación:**
+- El enunciado pide todas las operaciones en tiempo constante. Con nodos, cada una lo es en el peor caso, sin copias por crecimiento.
+- Reutiliza la clase Nodo, igual que Cola y ListaEnlazada.
+- Solo hay un extremo de trabajo (el tope), así que una sola referencia basta.
+
+**Costo aceptado:** una referencia extra por elemento y algo menos de velocidad que un arreglo. Para las pilas de deshacer y rehacer, que guardan pocas acciones, no es relevante.
+
+**Aclaración:** un arreglo también habría sido una decisión válida. La elección depende de qué se prioriza: garantía estricta de O(1) o velocidad en la práctica.
+
+## Diseño: acciones reversibles con dos pilas — Puntos 2, 3 y 4, minireto 7 del día 1
+
+- **Editor:** envuelve a RegistroClinico y tiene dos pilas: pilaDeshacer (acciones hechas) y pilaRehacer (acciones deshechas).
+- **Acción reversible:** un objeto { descripcion, aplicar, revertir }. aplicar hace la acción y revertir la deshace exactamente.
+- **Agregar:** aplicar agrega la atención al final del historial; revertir la quita (por identidad, con a === atencion).
+- **Eliminar:** antes de quitar la atención se guarda también la atención anterior (o null si era la primera). revertir la devuelve a su lugar: al inicio si no hay anterior, o justo después de la anterior.
+- **Si el historial queda vacío**, la mascota sale del registro, y deshacer la vuelve a crear.
+- **Flujo:** acción nueva = aplicar y apilar en deshacer. Deshacer = desapilar de deshacer, revertir y apilar en rehacer. Rehacer = desapilar de rehacer, aplicar y apilar en deshacer.
+- **Regla:** toda acción nueva vacía la pila de rehacer (ejecutar llama a pilaRehacer.vaciar()). Deshacer y rehacer no pasan por ahí.
+- **Pilas vacías:** deshacer y rehacer devuelven null sin producir errores.
+- **Eliminar algo que no existe** no registra ninguna acción.
+
+## Traza de la secuencia de prueba — Punto 5, minireto 7 del día 1
+
+Mascota: Lola (gata). Atenciones de prueba: A, B y C. Las pilas se leen del tope hacia la base: el tope es lo primero que sale. Cada fila fue verificada por pruebas/editor.js.
+
+| Paso | Acción | Historial de Lola | Pila de deshacer (tope a base) | Pila de rehacer (tope a base) |
+|---|---|---|---|---|
+| 0 | Estado inicial | (sin historial) | (vacía) | (vacía) |
+| 1 | agregar A | [A] | agregar A | (vacía) |
+| 2 | agregar B | [A, B] | agregar B, agregar A | (vacía) |
+| 3 | eliminar A | [B] | eliminar A, agregar B, agregar A | (vacía) |
+| 4 | deshacer | [A, B] | agregar B, agregar A | eliminar A |
+| 5 | deshacer | [A] | agregar A | agregar B, eliminar A |
+| 6 | rehacer | [A, B] | agregar B, agregar A | eliminar A |
+| 7 | agregar C | [A, B, C] | agregar C, agregar B, agregar A | (vacía) |
+| 8 | rehacer | [A, B, C] (no cambia) | agregar C, agregar B, agregar A | (vacía) |
+
+### Qué pasa en cada paso
+1. agregar A: A queda al final del historial y la acción se apila para poder deshacerla.
+2. agregar B: B queda después de A. La última acción (agregar B) queda en el tope.
+3. eliminar A: A era la primera atención, así que se guarda con anterior = null. El historial queda [B].
+4. deshacer: sale el tope (eliminar A) y se revierte: A vuelve al inicio, porque su anterior era null. La acción pasa a la pila de rehacer.
+5. deshacer: sale agregar B y se revierte quitando B. La acción pasa a rehacer, encima de eliminar A.
+6. rehacer: sale agregar B de rehacer y se vuelve a aplicar. Vuelve a la pila de deshacer. En rehacer queda eliminar A.
+7. agregar C: es una acción nueva, así que se aplica y se vacía la pila de rehacer. Se descarta eliminar A, que ya no se puede rehacer.
+8. rehacer: la pila de rehacer está vacía, así que no hace nada, no cambia el historial y no produce errores.
+
+## Resultado de las pruebas — Punto 6, minireto 7 del día 1
+
+Ejecuté pruebas/pila.js y pruebas/editor.js. Las dos terminaron en TODO OK.
+
+| Prueba | Verificaciones | Con fallas |
+|---|---|---|
+| pruebas/pila.js | 17 | 0 |
+| pruebas/editor.js | 48 | 0 |
+
+### pruebas/pila.js (17 verificaciones)
+
+| Grupo | Verificaciones | Resultado |
+|---|---|---|
+| Pila vacía (verTope y desapilar devuelven null sin errores) | 5 | OK |
+| Orden LIFO (sale C, B y A; verTope no saca nada) | 8 | OK |
+| Reutilizar y vaciar | 4 | OK |
+
+### pruebas/editor.js (48 verificaciones)
+
+| Grupo | Verificaciones | Resultado |
+|---|---|---|
+| Secuencia de ocho pasos (historial, pila de deshacer y pila de rehacer en cada paso, más los valores que devuelven deshacer y rehacer) | 31 | OK |
+| Pilas vacías (deshacer y rehacer devuelven null sin errores) | 4 | OK |
+| Eliminar algo que no existe (no registra ninguna acción) | 3 | OK |
+| Eliminar en el medio, en la cola y la única atención, con deshacer y rehacer | 10 | OK |
+
+### Lo que se comprobó
+- Después de cada uno de los ocho pasos, el historial (orden de los datos, cabeza, cola y tamanio) y el contenido de las dos pilas coinciden con la traza esperada del Punto 5.
+- **El último rehacer (paso 8) no hace nada:** devuelve null y no cambia el historial ni las pilas.
+- **Después de una acción nueva (paso 7),** la pila de rehacer quedó vacía.
+- **Deshacer y rehacer con las pilas vacías** devuelven null sin producir errores.
+- **Deshacer una eliminación devuelve la atención a su mismo lugar:** en el medio (B entre A y C), en la cola (C, y la cola se actualiza para poder seguir agregando al final) y cuando era la única atención (el historial se vuelve a crear).
+- **Deshacer el primer agregar** quita a la mascota del registro, y rehacer la vuelve a crear.
+
+### Evidencia de O(1) en la pila
+
+| Elementos | apilar (por operación) | desapilar (por operación) |
+|---|---|---|
+| 100.000 | 0,105 µs | 0,019 µs |
+| 1.000.000 | 0,056 µs | 0,006 µs |
+
+- Al multiplicar por 10 los elementos, el tiempo por operación no aumentó: es O(1).
+- Los valores incluso bajaron en la segunda fila. Eso no significa que sea más rápida con más datos, sino que la primera medición incluye el calentamiento del motor de JavaScript, y por eso sale más alta. Lo importante es que el tiempo por operación no crece con el tamaño de la pila.
+
+## Cumplimiento de los criterios — minireto 7 del día 1
+
+| Criterio | Evidencia |
+|---|---|
+| Todas las operaciones de Pila son O(1) | Ninguna tiene ciclos (apilar, desapilar, verTope, estaVacia, tamanio y vaciar) y el tiempo por operación no crece con el tamaño |
+| Deshacer revierte la última acción y rehacer la vuelve a aplicar | Pasos 4, 5 y 6 de la traza |
+| Después de una acción nueva, rehacer no tiene efecto | Pasos 7 y 8 de la traza |
+| La traza muestra el estado de ambas pilas en los ocho pasos | Tabla del Punto 5 |
+| Deshacer o rehacer con la pila vacía no produce errores | Grupo "Pilas vacías" de pruebas/editor.js |
