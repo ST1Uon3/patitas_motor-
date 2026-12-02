@@ -413,6 +413,8 @@ Para una fila de recepción, donde solo se agrega al final y se saca del frente,
 
 ---
 
+---
+
 # SEMANA 2 — DÍA 1 — MINIRETO 6 (opcional)
 Dos colas con prioridad y simulación de la mañana del sábado.
 
@@ -423,6 +425,7 @@ Dos colas con prioridad y simulación de la mañana del sábado.
 - **Misma hora:** quien llega justo en el minuto en que el consultorio queda libre cuenta como ya llegado y se registra antes de llamar al siguiente.
 - **Consultorio ocioso:** si nadie espera, el consultorio queda libre hasta la próxima llegada.
 - **Reloj:** los eventos se calculan en minutos desde las 00:00 (8:00 = 480). La simulación salta de evento en evento en vez de contar minuto a minuto.
+- **Tipos válidos:** "Urgencia" y "General". Cualquier otro tipo lanza un error con un mensaje claro.
 - **Complejidad:** registrarLlegada y llamarSiguiente son O(1). La simulación es O(n log n): ordenar las llegadas cuesta O(n log n) y el recorrido es O(n).
 
 ## Cálculo manual del orden de atención — Punto 2, minireto 6 del día 1
@@ -475,5 +478,55 @@ Tiempos de espera (hora de atención menos hora de llegada):
 ### Observaciones
 - Toby, que es general, se atiende primero: a las 8:00 todavía no había llegado ninguna urgencia. La política dice que las urgencias van antes que las generales que están esperando, no que una general no pueda atenderse si no hay nadie más.
 - Luna es una urgencia, pero espera 10 minutos porque Toby ya estaba en el consultorio.
-- Las consultas generales esperan muchísimo (más de una hora) porque mientras llegan urgencias se les pasa por delante.
+- Las consultas generales esperan más de una hora porque mientras llegan urgencias se les pasa por delante.
 - Casos de llegada en el mismo minuto: Simón (8:20), Nala (8:40) y Rocky (9:00) llegan justo cuando el consultorio queda libre. Cuentan como ya llegados. Con Rocky es crítico: a las 9:00 debe pasar antes que Max, que lleva esperando desde las 8:05.
+
+## Resultado del programa — Puntos 3, 4 y 5, minireto 6 del día 1
+
+Resultado de src/simulacion.js, verificado por pruebas/recepcion.js:
+
+| N° | Mascota | Tipo | Llegada | Atención | Espera |
+|---|---|---|---|---|---|
+| 1 | Toby | General | 8:00 | 8:00 | 0 min |
+| 2 | Luna | Urgencia | 8:10 | 8:20 | 10 min |
+| 3 | Kira | Urgencia | 8:25 | 8:40 | 15 min |
+| 4 | Rocky | Urgencia | 9:00 | 9:00 | 0 min |
+| 5 | Max | General | 8:05 | 9:20 | 75 min |
+| 6 | Simón | General | 8:20 | 9:40 | 80 min |
+| 7 | Nala | General | 8:40 | 10:00 | 80 min |
+
+- **Espera promedio de urgencias:** 8,33 min (3 mascotas).
+- **Espera promedio de generales:** 58,75 min (4 mascotas).
+- **El consultorio termina de atender a las 10:20.**
+- Los promedios se calculan con acumuladores (espera total y cantidad de cada tipo) y se protege la división para que, si no hubo turnos de un tipo, el promedio sea 0 y no NaN.
+
+## Comparación del programa con el cálculo manual — Punto 6, minireto 6 del día 1
+
+**Resultado: el programa coincide con el cálculo manual.** No hubo diferencias que documentar.
+
+- El orden de atención (Toby, Luna, Kira, Rocky, Max, Simón, Nala), la hora de atención y la espera de cada mascota son iguales a los calculados a mano.
+- Los promedios (8,33 y 58,75 min) y la hora de fin (10:20) también coinciden.
+- Resultado de pruebas/recepcion.js: **25 verificaciones, 0 con fallas (TODO OK).**
+
+| Grupo de pruebas | Verificaciones | Resultado |
+|---|---|---|
+| Recepción: prioridad y orden (incluye el error por tipo no válido) | 6 | OK |
+| Simulación contra el cálculo manual (7 posiciones, 2 promedios, hora de fin y cantidad atendida) | 11 | OK |
+| Propiedades de la política | 5 | OK |
+| Casos borde de la simulación | 3 | OK |
+
+### Propiedades de la política verificadas
+- Ninguna mascota se atiende antes de su hora de llegada.
+- Ninguna consulta general se atiende mientras haya una urgencia esperando.
+- Dentro de cada tipo se respeta el orden de llegada.
+- Con un solo consultorio, las atenciones no se solapan (20 minutos cada una).
+
+### Casos borde verificados
+- Sin llegadas: no hay atenciones y los promedios son 0 (no NaN).
+- Consultorio ocioso entre dos llegadas: la segunda mascota se atiende a su hora de llegada, sin esperar.
+- Sin urgencias: el promedio de urgencias es 0 (no NaN).
+
+### Error que se evita: el orden de los eventos en un mismo minuto
+- **Riesgo:** a las 9:00 el consultorio queda libre y Rocky (urgencia) llega justo en ese minuto. Si el programa llamara al siguiente antes de registrar las llegadas de ese minuto, atendería a Max (general), con una urgencia esperando.
+- **Cómo se evita:** el while interno registra a todas las llegadas con horaLlegada <= reloj antes de llamar. Con la comparación < en vez de <=, el programa fallaría con Simón (8:20), Nala (8:40) y Rocky (9:00).
+- **Evidencia:** la posición 4 de la prueba (Rocky a las 9:00 con 0 min de espera) y la propiedad "ninguna general con una urgencia esperando".
