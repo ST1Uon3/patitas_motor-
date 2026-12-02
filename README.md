@@ -31,6 +31,8 @@ Si en Windows las tildes se ven raras, ejecuta antes `chcp 65001`.
     node pruebas/modificaciones.js     (búsqueda, inserción después de un nodo y eliminación)
     node pruebas/registro.js           (registro clínico y última vacunación)
     node pruebas/compararEstructuras.js (lista enlazada contra arreglo, con mediciones)
+    node pruebas/cola.js           (cola FIFO de turnos de recepción)
+    node pruebas/compararCola.js   (cola de nodos contra arreglo con push y shift)
 
 Las pruebas con verificaciones automáticas terminan en `TODO OK` si todo está bien; los scripts de demostración y medición muestran sus resultados.
 
@@ -41,11 +43,13 @@ Las pruebas con verificaciones automáticas terminan en `TODO OK` si todo está 
 | `nodo` | `src/nodo.js` | Una atención (dato) y una flecha al siguiente nodo |
 | `ListaEnlazada` | `src/listaEnlazada.js` | Lista con cabeza y cola. Inserción al inicio y al final en O(1), recorrido con callback, búsqueda, inserción después de un nodo y eliminación |
 | `RegistroClinico` | `src/RegistroClinico.js` | Un `Map` de mascota a su `ListaEnlazada` (composición) |
+| `Cola` | `src/cola.js` | Cola FIFO con frente y final; encolar y desencolar en O(1) |
 
 ## Estructura del proyecto
 
     patitas-motor/
     ├── src/
+    │   ├── cola.js               cola FIFO de turnos
     │   ├── nodo.js               nodo de la lista
     │   ├── listaEnlazada.js      lista enlazada con cabeza y cola
     │   ├── RegistroClinico.js    un historial por mascota
