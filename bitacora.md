@@ -901,3 +901,43 @@ Después de ejecutar nuevamente el programa, se obtuvieron los siguientes result
 #### Conclusión
 
 Las pruebas confirmaron que las tres funciones recursivas trabajan correctamente. La incorporación de una nueva subcategoría permitió comprobar que el código se adapta automáticamente a los cambios en la estructura del catálogo, sin necesidad de modificar las funciones implementadas.
+
+### Traza de la pila de llamadas de `contarServicios()`
+
+Se realizó una traza de la función `contarServicios()` utilizando la categoría **Cirugías**, para observar cómo se ejecutan las llamadas recursivas y cómo se combinan sus resultados.
+
+#### Estructura de la categoría
+
+- Cirugías: 0 servicios propios.
+  - Esterilización: 2 servicios.
+  - Limpieza dental: 1 servicio.
+
+#### Orden de ejecución
+
+| Orden | Llamada | Acción | Resultado |
+|---|---|---|---:|
+| 1 | `contarServicios(Cirugías)` | Inicia el conteo y espera las subcategorías | Pendiente |
+| 2 | `contarServicios(Esterilización)` | Cuenta sus servicios | 2 |
+| 3 | `contarServicios(Limpieza dental)` | Cuenta sus servicios | 1 |
+| 4 | Retorno a `Cirugías` | Suma los resultados de las subcategorías | 3 |
+
+#### Representación de la pila de llamadas
+
+```text
+contarServicios(Cirugías)
+│
+├── contarServicios(Esterilización)
+│   └── Retorna 2
+│
+└── contarServicios(Limpieza dental)
+    └── Retorna 1
+
+contarServicios(Cirugías)
+└── Retorna 0 + 2 + 1 = 3
+```
+
+#### Resultado y aprendizaje
+
+La función devuelve **3 servicios** para la categoría Cirugías.
+
+Esta traza permite comprender cómo una función recursiva procesa cada subcategoría de manera independiente y, al finalizar, retorna los resultados a la llamada principal para obtener el total.
