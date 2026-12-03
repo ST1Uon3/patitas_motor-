@@ -680,6 +680,34 @@ Cuando termina cada atención se registra en el historial de la mascota con Edit
 - **Dónde se prueba en la simulación:** antes de abrir (7:55, nadie ha llegado) y al cerrar (10:20, ya se atendió a todos).
 - **Por qué recibe la función avisar:** así la simulación puede guardar el aviso en su registro de eventos y las pruebas pueden comprobarlo, en vez de depender de console.log.
 
+---
+
+# SEMANA 2 — DÍA 1 — MINIRETO 8 (opcional)
+Simulación completa del motor Patitas v0.2: colas, pilas y listas enlazadas trabajando juntas.
+
+## Traza esperada del error de la recepcionista — Punto 2, minireto 8 del día 1
+
+Cuando termina cada atención se registra en el historial de la mascota con Editor.agregar. Con el error simulado, al terminar Luna la recepcionista escribe Max en lugar de Luna. Las pilas se leen del tope hacia la base.
+
+| Momento | Qué ocurre | Historiales | Pila de deshacer | Pila de rehacer |
+|---|---|---|---|---|
+| 8:20 | Termina Toby: se registra en Toby | Toby [Control de vacunas] | agregar Control de vacunas (Toby) | (vacía) |
+| 8:40 (a) | Termina Luna: se registra por error en Max | Toby [Control de vacunas]; Max [Intoxicación] | agregar Intoxicación (Max), agregar Control de vacunas (Toby) | (vacía) |
+| 8:40 (b) | Se detecta el error y se hace deshacer | Toby [Control de vacunas]; Max ya no tiene historial | agregar Control de vacunas (Toby) | agregar Intoxicación (Max) |
+| 8:40 (c) | Se registra la atención en Luna (acción nueva) | Toby [Control de vacunas]; Luna [Intoxicación] | agregar Intoxicación (Luna), agregar Control de vacunas (Toby) | (vacía) |
+| 10:20 | Termina Nala: las siete atenciones están registradas | 7 mascotas con una atención cada una | 7 acciones | (vacía) |
+
+- En (b), al deshacer, Max se queda sin atenciones y sale del registro, porque el historial vacío se elimina.
+- En (c), la acción nueva vació la pila de rehacer: el registro equivocado en Max ya no se puede rehacer. Es la regla del editor.
+- Max solo recibe su propia atención cuando le toca (9:40).
+
+## Validación de seguridad: sala vacía — Punto 4, minireto 8 del día 1
+
+- **Qué ocurría antes:** llamarSiguiente() con la sala vacía devolvía null sin error, pero sin avisar a nadie.
+- **Qué hace ahora:** llamarSiguienteSeguro(avisar) muestra el mensaje "Aviso: la sala de espera está vacía, no hay a quién llamar." y devuelve null.
+- **Dónde se prueba en la simulación:** antes de abrir (7:55, nadie ha llegado) y al cerrar (10:20, ya se atendió a todos).
+- **Por qué recibe la función avisar:** así la simulación puede guardar el aviso en su registro de eventos y las pruebas pueden comprobarlo, en vez de depender de console.log.
+
 ## Tabla de estructuras del motor — Punto 5, minireto 8 del día 1
 
 n = elementos de la estructura, m = mascotas en el registro, k = atenciones de una mascota.
@@ -704,3 +732,77 @@ n = elementos de la estructura, m = mascotas en el registro, k = atenciones de u
 - Las colas (FIFO) deciden quién pasa: el orden de llegada.
 - Las listas enlazadas (secuenciales) guardan lo que pasó: el historial en orden.
 - Las pilas (LIFO) guardan lo que se hizo, para poder revertir lo último primero.
+
+## Resultado de la simulación integrada — Puntos 1, 2 y 3, minireto 8 del día 1
+
+### Registro de eventos de la mañana
+
+| Hora | Evento |
+|---|---|
+| 7:55 | Se intenta llamar al siguiente con la sala vacía. Aviso: la sala de espera está vacía, no hay a quién llamar. |
+| 8:20 | Termina Toby (General). Se registra "Control de vacunas" en el historial de Toby. |
+| 8:40 | Termina Luna (Urgencia). Se registra "Intoxicación" en el historial de Max (error de la recepcionista). |
+| 8:40 | ERROR DETECTADO: la atención de Luna quedó en el historial de Max. |
+| 8:40 | Deshacer: se revirtió "agregar Intoxicación (Max)". |
+| 8:40 | Se registra "Intoxicación" en el historial correcto de Luna. |
+| 9:00 | Termina Kira (Urgencia). Se registra "Herida en pata" en el historial de Kira. |
+| 9:20 | Termina Rocky (Urgencia). Se registra "Dificultad para respirar" en el historial de Rocky. |
+| 9:40 | Termina Max (General). Se registra "Revisión de piel" en el historial de Max. |
+| 10:00 | Termina Simón (General). Se registra "Corte de uñas" en el historial de Simón. |
+| 10:20 | Termina Nala (General). Se registra "Desparasitación" en el historial de Nala. |
+| 10:20 | Se intenta llamar al siguiente con la sala vacía. Aviso: la sala de espera está vacía, no hay a quién llamar. |
+
+### Reporte de atención
+
+| N° | Mascota | Tipo | Llegada | Atención | Espera |
+|---|---|---|---|---|---|
+| 1 | Toby | General | 8:00 | 8:00 | 0 min |
+| 2 | Luna | Urgencia | 8:10 | 8:20 | 10 min |
+| 3 | Kira | Urgencia | 8:25 | 8:40 | 15 min |
+| 4 | Rocky | Urgencia | 9:00 | 9:00 | 0 min |
+| 5 | Max | General | 8:05 | 9:20 | 75 min |
+| 6 | Simón | General | 8:20 | 9:40 | 80 min |
+| 7 | Nala | General | 8:40 | 10:00 | 80 min |
+
+- **Espera promedio:** urgencias 8,33 min y generales 58,75 min. El consultorio termina a las 10:20.
+- **Coincide con el cálculo manual del minireto 6:** mismo orden, mismas horas, mismas esperas y mismos promedios.
+
+### Historial actualizado de las mascotas atendidas
+
+| Mascota | Atenciones | Registro |
+|---|---|---|
+| Toby | 1 | Sábado 8:00, Control de vacunas (General, espera 0 min) |
+| Luna | 1 | Sábado 8:20, Intoxicación (Urgencia, espera 10 min) |
+| Kira | 1 | Sábado 8:40, Herida en pata (Urgencia, espera 15 min) |
+| Rocky | 1 | Sábado 9:00, Dificultad para respirar (Urgencia, espera 0 min) |
+| Max | 1 | Sábado 9:20, Revisión de piel (General, espera 75 min) |
+| Simón | 1 | Sábado 9:40, Corte de uñas (General, espera 80 min) |
+| Nala | 1 | Sábado 10:00, Desparasitación (General, espera 80 min) |
+
+- **Error de la recepcionista:** a las 8:40 la atención de Luna se registró por error en el historial de Max. Se detectó, se hizo deshacer (Max volvió a quedar sin historial) y se registró en Luna. Max solo recibió su propia atención a las 9:40.
+- **Editor al final:** 7 acciones para deshacer y 0 para rehacer. La acción nueva de registrar a Luna vació lo que se podía rehacer del error.
+
+## Resultado de las pruebas — Puntos 1 a 4, minireto 8 del día 1
+
+Resultado de pruebas/simulacion.js: **45 verificaciones, 0 con fallas (TODO OK).**
+
+| Grupo de pruebas | Verificaciones | Qué comprueba | Resultado |
+|---|---|---|---|
+| Sala vacía | 4 | llamarSiguienteSeguro no lanza errores, devuelve null y muestra un aviso; con alguien esperando llama a esa mascota sin avisar | OK |
+| Mañana con un error (Luna registrada en Max) | 18 | La simulación corre sin errores; las siete atenciones están en el historial correcto; Max no tiene la atención de Luna; un error detectado y un deshacer; 7 acciones para deshacer; rehacer vacío y sin efecto; dos avisos de sala vacía; orden y promedios iguales al cálculo manual | OK |
+| Mañana sin errores | 10 | Las siete atenciones en los historiales correctos, ningún error detectado, 7 acciones para deshacer y 0 para rehacer | OK |
+| Mañana con dos errores (Toby en Luna y Rocky en Max) | 10 | Los dos errores se detectan y se corrigen, y los siete historiales quedan correctos con 7 acciones para deshacer y 0 para rehacer | OK |
+| Día sin llegadas | 3 | No hay errores, no hay atenciones ni mascotas y se avisa de la sala vacía | OK |
+
+- Con uno y con dos errores, los historiales finales son idénticos a los de la mañana sin errores: la corrección con deshacer deja el sistema exactamente como si el error no hubiera ocurrido.
+- Con dos errores, cada corrección vacía la pila de rehacer, así que al final siempre quedan 7 acciones para deshacer y 0 para rehacer.
+
+## Cumplimiento de los criterios — minireto 8 del día 1
+
+| Criterio | Evidencia |
+|---|---|
+| node src/simulacion.js ejecuta la mañana completa sin errores | Prueba "La simulación completa corre sin errores" y registro de eventos completo |
+| Las siete atenciones quedan en los historiales correctos después de corregir el error | Siete verificaciones de historial con error corregido, otras siete sin errores y otras siete con dos errores |
+| Llamar al siguiente con la sala vacía no produce errores | Eventos de las 7:55 y las 10:20, y grupos "Sala vacía" y "Día sin llegadas" |
+| La tabla de estructuras está completa y con complejidades correctas | Sección "Punto 5" de esta bitácora, con las siete estructuras |
+| El historial del repositorio muestra un commit por cada MiniReto del día | git log --oneline |
