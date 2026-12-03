@@ -63,7 +63,7 @@ class Editor {
         this.pilaRehacer.vaciar(); // REGLA: una acción nueva vacía la pila de rehacer
     }
 
-    // O(1): revierte la última acción y la pasa a la pila de rehacer.
+    // Pilas O(1); revertir cuesta O(k) en el peor caso (k = atenciones de la mascota): revierte la última acción y la pasa a la pila de rehacer.
     // Devuelve la descripción de lo que deshizo, o null si no había nada que deshacer
     deshacer() {
         const accion = this.pilaDeshacer.desapilar();
@@ -75,7 +75,7 @@ class Editor {
         return accion.descripcion;
     }
 
-    // O(1): vuelve a aplicar la última acción deshecha y la devuelve a la pila de deshacer.
+    // Pilas O(1); aplicar cuesta O(k) en el peor caso (k = atenciones de la mascota): vuelve a aplicar la última acción deshecha y la devuelve a la pila de deshacer.
     // Devuelve la descripción de lo que rehizo, o null si no había nada que rehacer
     rehacer() {
         const accion = this.pilaRehacer.desapilar();
