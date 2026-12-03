@@ -112,10 +112,32 @@ function buscarServicio(categoria, nombre) {
     return null;
 }
 
+function rutaDeServicio(categoria, nombre) {
+    // Buscar el servicio en la categoría actual
+    for (const servicio of categoria.servicios) {
+        if (servicio.nombre === nombre) {
+            return [categoria.nombre, servicio.nombre];
+        }
+    }
+
+    // Buscar en las subcategorías
+    for (const subcategoria of categoria.subcategorias) {
+        const ruta = rutaDeServicio(subcategoria, nombre);
+
+        if (ruta !== null) {
+            return [categoria.nombre, ...ruta];
+        }
+    }
+
+    // El servicio no existe en esta categoría ni en sus descendientes
+    return null;
+}
+
 module.exports = {
     catalogo,
     contarServicios,
     listarCatalogo,
     profundidad,
     buscarServicio,
+    rutaDeServicio,
 };

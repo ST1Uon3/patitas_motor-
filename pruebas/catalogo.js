@@ -4,6 +4,7 @@ const {
     listarCatalogo,
     profundidad,
     buscarServicio,
+    rutaDeServicio,
 } = require("../src/catalogo");
 
 console.log("=== TOTAL DE SERVICIOS ===");
@@ -42,3 +43,14 @@ console.log(buscarServicio(catalogo, "Gata"));
 
 console.log("Servicio inexistente:");
 console.log(buscarServicio(catalogo, "Peluquería"));
+
+console.log("=== RUTAS DE SERVICIOS ===");
+
+console.log("Ruta de Gata:");
+console.log(rutaDeServicio(catalogo, "Gata"));
+
+console.log("Ruta de Rabia:");
+console.log(rutaDeServicio(catalogo, "Rabia"));
+
+console.log("Ruta de servicio inexistente:");
+console.log(rutaDeServicio(catalogo, "Peluquería"));
