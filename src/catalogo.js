@@ -61,4 +61,20 @@ function contarServicios(categoria) {
     return total;
 }
 
+function listarCatalogo(categoria, nivel = 0) {
+    const sangria = " ".repeat(nivel * 2);
+
+    console.log(`${sangria}${categoria.nombre}`);
+
+    for (const servicio of categoria.servicios) {
+        console.log(
+            `${sangria}  - ${servicio.nombre}: $${servicio.precio}`
+        );
+    }
+
+    for (const subcategoria of categoria.subcategorias) {
+        listarCatalogo(subcategoria, nivel + 1);
+    }
+}
+
 module.exports = catalogo;
