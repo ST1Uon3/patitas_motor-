@@ -6,18 +6,18 @@ const catalogo = {
             nombre: "Consultas",
             servicios: [
                 { nombre: "Consulta general", precio: 60000 },
-                { nombre: "Consulta a domicilio", precio: 90000 }
+                { nombre: "Consulta a domicilio", precio: 90000 },
             ],
             subcategorias: [
                 {
                     nombre: "Especializada",
                     servicios: [
                         { nombre: "Dermatología", precio: 110000 },
-                        { nombre: "Cardiología", precio: 130000 }
+                        { nombre: "Cardiología", precio: 130000 },
                     ],
-                    subcategorias: []
-                }
-            ]
+                    subcategorias: [],
+                },
+            ],
         },
         {
             nombre: "Cirugías",
@@ -27,28 +27,26 @@ const catalogo = {
                     nombre: "Esterilización",
                     servicios: [
                         { nombre: "Gata", precio: 280000 },
-                        { nombre: "Perra", precio: 350000 }
+                        { nombre: "Perra", precio: 350000 },
                     ],
-                    subcategorias: []
+                    subcategorias: [],
                 },
                 {
                     nombre: "Limpieza dental",
-                    servicios: [
-                        { nombre: "Con anestesia", precio: 150000 }
-                    ],
-                    subcategorias: []
-                }
-            ]
+                    servicios: [{ nombre: "Con anestesia", precio: 150000 }],
+                    subcategorias: [],
+                },
+            ],
         },
         {
             nombre: "Vacunas",
             servicios: [
                 { nombre: "Rabia", precio: 45000 },
-                { nombre: "Triple felina", precio: 85000 }
+                { nombre: "Triple felina", precio: 85000 },
             ],
-            subcategorias: []
-        }
-    ]
+            subcategorias: [],
+        },
+    ],
 };
 
 function contarServicios(categoria) {
@@ -67,9 +65,7 @@ function listarCatalogo(categoria, nivel = 0) {
     console.log(`${sangria}${categoria.nombre}`);
 
     for (const servicio of categoria.servicios) {
-        console.log(
-            `${sangria}  - ${servicio.nombre}: $${servicio.precio}`
-        );
+        console.log(`${sangria}  - ${servicio.nombre}: $${servicio.precio}`);
     }
 
     for (const subcategoria of categoria.subcategorias) {
@@ -95,9 +91,31 @@ function profundidad(categoria) {
     return profundidadMaxima + 1;
 }
 
+function buscarServicio(categoria, nombre) {
+    // Buscar primero en los servicios de la categoría actual
+    for (const servicio of categoria.servicios) {
+        if (servicio.nombre === nombre) {
+            return servicio; // Retorno temprano
+        }
+    }
+
+    // Si no está, buscar recursivamente en las subcategorías
+    for (const subcategoria of categoria.subcategorias) {
+        const encontrado = buscarServicio(subcategoria, nombre);
+
+        if (encontrado !== null) {
+            return encontrado; // Detiene la búsqueda al encontrarlo
+        }
+    }
+
+    // No se encontró en ninguna categoría
+    return null;
+}
+
 module.exports = {
     catalogo,
     contarServicios,
     listarCatalogo,
-    profundidad
+    profundidad,
+    buscarServicio,
 };

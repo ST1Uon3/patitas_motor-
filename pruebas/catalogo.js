@@ -2,7 +2,8 @@ const {
     catalogo,
     contarServicios,
     listarCatalogo,
-    profundidad
+    profundidad,
+    buscarServicio,
 } = require("../src/catalogo");
 
 console.log("=== TOTAL DE SERVICIOS ===");
@@ -30,3 +31,14 @@ listarCatalogo(catalogo);
 console.log("\n=== RESULTADOS ACTUALIZADOS ===");
 console.log("Total de servicios:", contarServicios(catalogo));
 console.log("Profundidad:", profundidad(catalogo));
+
+console.log("=== BÚSQUEDA DE SERVICIOS ===");
+
+console.log("Consulta general:");
+console.log(buscarServicio(catalogo, "Consulta general"));
+
+console.log("Gata:");
+console.log(buscarServicio(catalogo, "Gata"));
+
+console.log("Servicio inexistente:");
+console.log(buscarServicio(catalogo, "Peluquería"));
