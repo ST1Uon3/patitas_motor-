@@ -1013,3 +1013,113 @@ Para evitar este problema, se separaron las responsabilidades en dos funciones:
 - `precioPaquete(categoria)`: recibe la suma total y aplica el descuento del 10 % una sola vez.
 
 Esta separación garantiza que el cálculo sea correcto, facilita el mantenimiento del código y evita repetir operaciones durante el recorrido recursivo.
+
+## DÍA 3 - MINIRETO 11: Recursividad sobre listas enlazadas
+
+### Implementación de operaciones recursivas
+
+Se ampliaron las funcionalidades de `ListaEnlazada` mediante métodos recursivos que recorren los nodos utilizando la referencia `siguiente`.
+
+Cada operación utiliza una función auxiliar que recibe un nodo y contempla como caso base la referencia `null`.
+
+#### 1. Método `tamanioRecursivo()`
+
+Cuenta los nodos de la lista mediante llamadas recursivas.
+
+- **Caso base:** cuando el nodo recibido es `null`, devuelve 0.
+- **Reducción:** cuenta el nodo actual y continúa con el siguiente.
+- **Combinación:** suma 1 al resultado de la llamada recursiva.
+
+#### 2. Método `costoTotalRecursivo()`
+
+Calcula el costo acumulado de todas las atenciones.
+
+- **Caso base:** cuando el nodo es `null`, devuelve 0.
+- **Reducción:** obtiene el costo de la atención actual y continúa con el siguiente nodo.
+- **Combinación:** suma el costo actual al resultado de la siguiente llamada.
+
+#### 3. Método `buscarRecursivo(condicion)`
+
+Busca la primera atención que cumple una condición.
+
+- **Caso base:** si el nodo es `null`, devuelve `null`.
+- **Reducción:** evalúa la condición sobre el dato del nodo actual y continúa con el siguiente si no hay coincidencia.
+- **Combinación:** devuelve inmediatamente el dato encontrado, evitando continuar el recorrido.
+
+#### 4. Método `imprimirAlReves()`
+
+Muestra las atenciones desde la más reciente hasta la más antigua.
+
+- **Caso base:** cuando el nodo es `null`, termina la recursión.
+- **Reducción:** continúa llamando a la función auxiliar con el siguiente nodo.
+- **Combinación:** imprime el dato cuando la llamada recursiva retorna.
+
+### Uso de la pila de llamadas
+
+El método `imprimirAlReves()` no necesita arreglos ni pilas explícitas. La propia pila de llamadas de JavaScript conserva las llamadas pendientes.
+
+Primero se llega al último nodo de la lista. Después, al regresar de cada llamada, se imprime el dato del nodo anterior. De esta manera se obtiene el orden inverso sin modificar los enlaces de la lista.
+
+### Comparación de resultados con los historiales reales
+
+Se utilizaron los historiales de Lola (gata), Toby (perro) y Mía (gata), cargados desde `src/datos.js`.
+
+Las versiones recursivas se compararon con sus equivalentes iterativas:
+
+- El tamaño recursivo se comparó con un conteo iterativo de los nodos.
+- El costo total recursivo se comparó con una suma iterativa.
+- La búsqueda recursiva se comparó con el método iterativo `buscar()`.
+- La impresión inversa se verificó comparando el orden de salida con el orden inverso esperado.
+
+También se comprobó que las búsquedas sin coincidencias devuelven `null`.
+
+### Prueba de estrés con 100.000 atenciones
+
+Se creó una lista enlazada con 100.000 atenciones generadas y se ejecutó `tamanioRecursivo()`.
+
+En Node.js se espera que la operación produzca el error:
+
+`RangeError: Maximum call stack size exceeded`
+
+Este comportamiento ocurre porque cada llamada recursiva necesita espacio en la pila de llamadas. Al recorrer una cantidad muy grande de nodos, la profundidad de la recursión supera el límite disponible.
+
+La prueba utiliza `try...catch` para capturar el error y permitir que el programa muestre el resultado de las demás verificaciones.
+
+### Complejidad temporal y espacial
+
+Sea n la cantidad de nodos de la lista.
+
+| Operación | Versión | Tiempo | Memoria auxiliar |
+|---|---|---|---|
+| Contar nodos | Iterativa, recorriendo la lista | O(n) | O(1) |
+| Contar nodos | Recursiva | O(n) | O(n) |
+| Consultar tamaño almacenado | `obtenerTamanio()` | O(1) | O(1) |
+| Sumar costos | Iterativa | O(n) | O(1) |
+| Sumar costos | Recursiva | O(n) | O(n) |
+| Buscar atención | Iterativa | O(n) | O(1) |
+| Buscar atención | Recursiva | O(n) | O(n) |
+| Imprimir al revés | Iterativa con pila auxiliar | O(n) | O(n) |
+| Imprimir al revés | Recursiva | O(n) | O(n) |
+
+La memoria O(n) de las versiones recursivas corresponde a las llamadas pendientes almacenadas en la pila de ejecución. En la impresión inversa, la pila de llamadas realiza el trabajo que en una solución iterativa se podría hacer con una estructura auxiliar explícita.
+
+### Decisión sobre las versiones oficiales del motor
+
+Después de comparar las operaciones, se toman las siguientes decisiones:
+
+| Operación | Versión oficial | Justificación |
+|---|---|---|
+| Consultar tamaño | Iterativa mediante `obtenerTamanio()` | El contador almacenado permite obtener el resultado en O(1), sin recorrer nodos. |
+| Calcular costo total | Iterativa | Recorre la lista en O(n) y utiliza O(1) de memoria auxiliar, evitando desbordamientos de pila. |
+| Buscar una atención | Iterativa mediante `buscar()` | Tiene tiempo O(n), memoria auxiliar O(1) y permite detenerse al encontrar la coincidencia. |
+| Imprimir historial al revés | Recursiva para los historiales actuales | Es sencilla, conserva los enlaces y aprovecha la pila de llamadas. Para historiales muy grandes convendría una alternativa iterativa con pila explícita. |
+
+### Conclusión
+
+La implementación permitió comprobar que una lista enlazada puede recorrerse recursivamente porque cada nodo contiene una referencia a otra lista más pequeña.
+
+Las versiones recursivas producen los mismos resultados que las iterativas, pero utilizan memoria adicional proporcional a la cantidad de nodos debido a la pila de llamadas.
+
+La recursividad permite expresar algunas operaciones de manera clara y directa. Sin embargo, para el motor Patitas se deben considerar los límites de memoria y profundidad de ejecución, por lo que las versiones iterativas se mantienen como oficiales para las operaciones de tamaño, costo y búsqueda.
+
+El ejercicio demuestra que la recursividad es una herramienta útil, pero no siempre representa la alternativa más eficiente o segura para procesar listas extensas.
