@@ -5,6 +5,7 @@ const {
     profundidad,
     buscarServicio,
     rutaDeServicio,
+    precioPaquete,
 } = require("../src/catalogo");
 
 console.log("=== TOTAL DE SERVICIOS ===");
@@ -20,10 +21,8 @@ const especializada = catalogo.subcategorias[0].subcategorias[0];
 
 especializada.subcategorias.push({
     nombre: "Oftalmología",
-    servicios: [
-        { nombre: "Consulta oftalmológica", precio: 120000 }
-    ],
-    subcategorias: []
+    servicios: [{ nombre: "Consulta oftalmológica", precio: 120000 }],
+    subcategorias: [],
 });
 
 console.log("\n=== CATÁLOGO ACTUALIZADO ===");
@@ -54,3 +53,27 @@ console.log(rutaDeServicio(catalogo, "Rabia"));
 
 console.log("Ruta de servicio inexistente:");
 console.log(rutaDeServicio(catalogo, "Peluquería"));
+
+console.log("=== PRECIO DE PAQUETES ===");
+
+const cirugias = catalogo.subcategorias.find(
+    (categoria) => categoria.nombre === "Cirugías",
+);
+
+console.log("Paquete de Cirugías:");
+console.log(precioPaquete(cirugias));
+
+console.log("Paquete de Vacunas:");
+const vacunas = catalogo.subcategorias.find(
+    (categoria) => categoria.nombre === "Vacunas",
+);
+console.log(precioPaquete(vacunas));
+
+console.log("Categoría vacía:");
+console.log(
+    precioPaquete({
+        nombre: "Vacía",
+        servicios: [],
+        subcategorias: [],
+    }),
+);

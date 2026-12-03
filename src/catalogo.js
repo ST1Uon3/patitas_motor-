@@ -133,6 +133,29 @@ function rutaDeServicio(categoria, nombre) {
     return null;
 }
 
+function sumarPrecios(categoria) {
+    let total = 0;
+
+    // Sumar los precios de los servicios actuales
+    for (const servicio of categoria.servicios) {
+        total += servicio.precio;
+    }
+
+    // Sumar recursivamente los precios de las subcategorías
+    for (const subcategoria of categoria.subcategorias) {
+        total += sumarPrecios(subcategoria);
+    }
+
+    return total;
+}
+
+function precioPaquete(categoria) {
+    const total = sumarPrecios(categoria);
+
+    // Aplicar el descuento del 10 % una sola vez
+    return total * 0.9;
+}
+
 module.exports = {
     catalogo,
     contarServicios,
@@ -140,4 +163,5 @@ module.exports = {
     profundidad,
     buscarServicio,
     rutaDeServicio,
+    precioPaquete,
 };
