@@ -941,3 +941,40 @@ contarServicios(Cirugías)
 La función devuelve **3 servicios** para la categoría Cirugías.
 
 Esta traza permite comprender cómo una función recursiva procesa cada subcategoría de manera independiente y, al finalizar, retorna los resultados a la llamada principal para obtener el total.
+
+## DÍA 3 - MINIRETO 10: Búsquedas, rutas y paquetes recursivos
+
+### Diseño de las funciones
+
+Para ampliar el catálogo de servicios se implementarán funciones recursivas que permitan buscar información, construir rutas jerárquicas, calcular paquetes y filtrar servicios por precio.
+
+#### 1. Función `buscarServicio(categoria, nombre)`
+
+- **Caso base:** cuando se encuentra un servicio cuyo nombre coincide con el solicitado, se devuelve ese servicio. Si se termina de recorrer una categoría sin encontrarlo, se devuelve `null`.
+- **Reducción:** se revisan los servicios de la categoría actual y después se recorren sus subcategorías mediante llamadas recursivas.
+- **Combinación:** se devuelve inmediatamente el primer servicio encontrado, evitando continuar el recorrido innecesariamente.
+
+#### 2. Función `rutaDeServicio(categoria, nombre)`
+
+- **Caso base:** cuando se encuentra el servicio solicitado, se devuelve un arreglo con el nombre de la categoría actual y el nombre del servicio.
+- **Reducción:** se busca recursivamente en cada subcategoría.
+- **Combinación:** si una subcategoría devuelve una ruta válida, se agrega al inicio el nombre de la categoría actual. Si no se encuentra el servicio, se devuelve `null`.
+
+#### 3. Función `precioPaquete(categoria)`
+
+- **Caso base:** una categoría sin servicios ni subcategorías aporta un total de cero.
+- **Reducción:** una función auxiliar suma recursivamente los precios de los servicios propios y de todas las subcategorías.
+- **Combinación:** la función principal recibe la suma completa y aplica una sola vez el descuento del 10 %.
+
+#### 4. Función `serviciosEnRango(categoria, min, max)`
+
+- **Caso base:** cuando una categoría no tiene servicios ni subcategorías, devuelve un arreglo vacío.
+- **Reducción:** se recorren los servicios actuales y las subcategorías mediante llamadas recursivas.
+- **Combinación:** se reúnen en un solo arreglo los servicios cuyo precio está dentro del rango indicado.
+
+### Consideraciones de diseño
+
+- Las búsquedas deben detenerse al encontrar el servicio solicitado.
+- Las rutas deben conservar el orden jerárquico desde la categoría principal hasta el servicio.
+- El descuento de los paquetes debe aplicarse una sola vez sobre la suma total.
+- Las funciones deben contemplar categorías vacías y elementos inexistentes.
