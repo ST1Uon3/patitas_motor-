@@ -834,3 +834,46 @@ El catálogo de servicios de Patitas tiene una estructura jerárquica con catego
 #### Conclusión del diseño
 
 Las tres funciones utilizan recursión para recorrer cualquier cantidad de niveles del catálogo. Cada llamada procesa una categoría y delega el recorrido de sus subcategorías a nuevas llamadas, permitiendo que el sistema se adapte a futuras ampliaciones sin modificar la lógica de las funciones.
+
+### Traza de la pila de llamadas de `contarServicios()` — Punto 7
+
+Se realiza la traza utilizando la categoría **Cirugías**, que contiene dos subcategorías: Esterilización y Limpieza dental.
+
+#### Desarrollo de las llamadas
+
+| Orden | Llamada | Servicios propios | Resultado |
+|---|---|---:|---:|
+| 1 | `contarServicios(Cirugías)` | 0 | Espera los resultados de sus subcategorías |
+| 2 | `contarServicios(Esterilización)` | 2 | 2 |
+| 3 | `contarServicios(Limpieza dental)` | 1 | 1 |
+| 4 | Retorno a `Cirugías` | 0 | 3 |
+
+#### Representación de la pila
+
+```text
+ENTRA contarServicios(Cirugías)
+    ENTRA contarServicios(Esterilización)
+    SALE contarServicios(Esterilización) → 2
+
+    ENTRA contarServicios(Limpieza dental)
+    SALE contarServicios(Limpieza dental) → 1
+
+SALE contarServicios(Cirugías) → 0 + 2 + 1 = 3
+```
+
+#### Resultado
+
+La función devuelve **3 servicios** para la categoría Cirugías.
+
+La llamada principal queda pendiente mientras se procesan sus subcategorías. Cuando cada llamada termina, devuelve su cantidad de servicios y el resultado se acumula en la categoría principal.
+
+### Resultados esperados de la ampliación del catálogo — Punto 6
+
+Se agrega la subcategoría Oftalmología dentro de Especializada, con el servicio Consulta oftalmológica de precio 120000.
+
+| Comprobación | Catálogo original | Catálogo ampliado |
+|---|---:|---:|
+| Total de servicios | 9 | 10 |
+| Profundidad | 3 | 4 |
+
+La ampliación demuestra que las funciones recursivas se adaptan a nuevos servicios y niveles sin necesidad de cambiar su implementación.
