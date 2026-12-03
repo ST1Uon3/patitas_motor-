@@ -114,6 +114,58 @@ class ListaEnlazada {
   obtenerTamanio() {
     return this.tamanio;
   }
+
+
+  // Cuenta los nodos mediante recursión.
+  tamanioRecursivo() {
+    return this._contarNodosRecursivo(this.cabeza);
+  }
+
+  _contarNodosRecursivo(nodo) {
+    if (nodo === null) return 0;
+
+    return 1 + this._contarNodosRecursivo(nodo.siguiente);
+  }
+
+  // Suma los costos de todas las atenciones mediante recursión.
+  costoTotalRecursivo() {
+    return this._sumarCostosRecursivo(this.cabeza);
+  }
+
+  _sumarCostosRecursivo(nodo) {
+    if (nodo === null) return 0;
+
+    return nodo.dato.costo + this._sumarCostosRecursivo(nodo.siguiente);
+  }
+
+  // Busca la primera atención que cumple la condición.
+  buscarRecursivo(condicion) {
+    return this._buscarRecursivo(this.cabeza, condicion);
+  }
+
+  _buscarRecursivo(nodo, condicion) {
+    if (nodo === null) return null;
+
+    if (condicion(nodo.dato)) {
+      return nodo.dato;
+    }
+
+    return this._buscarRecursivo(nodo.siguiente, condicion);
+  }
+
+  // Imprime el historial desde la atención más reciente.
+  imprimirAlReves() {
+    this._imprimirAlRevesRecursivo(this.cabeza);
+  }
+
+  _imprimirAlRevesRecursivo(nodo) {
+    if (nodo === null) return;
+
+    this._imprimirAlRevesRecursivo(nodo.siguiente);
+
+    console.log(nodo.dato);
+  }
+
   
 }
 
