@@ -877,3 +877,27 @@ Se agrega la subcategoría Oftalmología dentro de Especializada, con el servici
 | Profundidad | 3 | 4 |
 
 La ampliación demuestra que las funciones recursivas se adaptan a nuevos servicios y niveles sin necesidad de cambiar su implementación.
+
+### Verificación de las funciones recursivas
+
+Se ejecutó el archivo `pruebas/catalogo.js` mediante el comando `node pruebas/catalogo.js` para comprobar el funcionamiento de las tres funciones implementadas.
+
+#### Resultados del catálogo original
+
+- `contarServicios(catalogo)`: devolvió **9 servicios**.
+- `listarCatalogo(catalogo)`: mostró correctamente las categorías, subcategorías y precios, respetando la jerarquía mediante sangría.
+- `profundidad(catalogo)`: devolvió **3 niveles**.
+
+#### Resultados después de ampliar el catálogo
+
+Se agregó la subcategoría **Oftalmología** dentro de Especializada, incluyendo el servicio Consulta oftalmológica con un precio de $120000.
+
+Después de ejecutar nuevamente el programa, se obtuvieron los siguientes resultados:
+
+- `contarServicios(catalogo)`: devolvió **10 servicios**.
+- `listarCatalogo(catalogo)`: mostró correctamente la nueva subcategoría y su servicio.
+- `profundidad(catalogo)`: devolvió **4 niveles**.
+
+#### Conclusión
+
+Las pruebas confirmaron que las tres funciones recursivas trabajan correctamente. La incorporación de una nueva subcategoría permitió comprobar que el código se adapta automáticamente a los cambios en la estructura del catálogo, sin necesidad de modificar las funciones implementadas.
