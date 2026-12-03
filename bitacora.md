@@ -651,3 +651,56 @@ Ejecuté pruebas/pila.js y pruebas/editor.js. Las dos terminaron en TODO OK.
 | Después de una acción nueva, rehacer no tiene efecto | Pasos 7 y 8 de la traza |
 | La traza muestra el estado de ambas pilas en los ocho pasos | Tabla del Punto 5 |
 | Deshacer o rehacer con la pila vacía no produce errores | Grupo "Pilas vacías" de pruebas/editor.js |
+
+---
+
+# SEMANA 2 — DÍA 1 — MINIRETO 8 (opcional)
+Simulación completa del motor Patitas v0.2: colas, pilas y listas enlazadas trabajando juntas.
+
+## Traza esperada del error de la recepcionista — Punto 2, minireto 8 del día 1
+
+Cuando termina cada atención se registra en el historial de la mascota con Editor.agregar. Con el error simulado, al terminar Luna la recepcionista escribe Max en lugar de Luna. Las pilas se leen del tope hacia la base.
+
+| Momento | Qué ocurre | Historiales | Pila de deshacer | Pila de rehacer |
+|---|---|---|---|---|
+| 8:20 | Termina Toby: se registra en Toby | Toby [Control de vacunas] | agregar Control de vacunas (Toby) | (vacía) |
+| 8:40 (a) | Termina Luna: se registra por error en Max | Toby [Control de vacunas]; Max [Intoxicación] | agregar Intoxicación (Max), agregar Control de vacunas (Toby) | (vacía) |
+| 8:40 (b) | Se detecta el error y se hace deshacer | Toby [Control de vacunas]; Max ya no tiene historial | agregar Control de vacunas (Toby) | agregar Intoxicación (Max) |
+| 8:40 (c) | Se registra la atención en Luna (acción nueva) | Toby [Control de vacunas]; Luna [Intoxicación] | agregar Intoxicación (Luna), agregar Control de vacunas (Toby) | (vacía) |
+| 10:20 | Termina Nala: las siete atenciones están registradas | 7 mascotas con una atención cada una | 7 acciones | (vacía) |
+
+- En (b), al deshacer, Max se queda sin atenciones y sale del registro, porque el historial vacío se elimina.
+- En (c), la acción nueva vació la pila de rehacer: el registro equivocado en Max ya no se puede rehacer. Es la regla del editor.
+- Max solo recibe su propia atención cuando le toca (9:40).
+
+## Validación de seguridad: sala vacía — Punto 4, minireto 8 del día 1
+
+- **Qué ocurría antes:** llamarSiguiente() con la sala vacía devolvía null sin error, pero sin avisar a nadie.
+- **Qué hace ahora:** llamarSiguienteSeguro(avisar) muestra el mensaje "Aviso: la sala de espera está vacía, no hay a quién llamar." y devuelve null.
+- **Dónde se prueba en la simulación:** antes de abrir (7:55, nadie ha llegado) y al cerrar (10:20, ya se atendió a todos).
+- **Por qué recibe la función avisar:** así la simulación puede guardar el aviso en su registro de eventos y las pruebas pueden comprobarlo, en vez de depender de console.log.
+
+## Tabla de estructuras del motor — Punto 5, minireto 8 del día 1
+
+n = elementos de la estructura, m = mascotas en el registro, k = atenciones de una mascota.
+
+| Estructura | Principio | Uso en Patitas | Complejidad de sus operaciones principales |
+|---|---|---|---|
+| Nodo | Bloque básico | Guarda un dato (una atención, un turno o una acción) y una referencia al siguiente | Crear un nodo: O(1) |
+| ListaEnlazada (con cabeza y cola) | Secuencial | Historial clínico de cada mascota, en orden cronológico | agregarAlFinal: O(1). agregarAlInicio: O(1). recorrer: O(n). buscar: O(n) (O(1) si está en la cabeza). insertarDespuesDe: O(n) (buscar) y O(1) (enlazar). eliminar: O(n); eliminar la cabeza: O(1). eliminar la cola: O(n), hay que llegar al penúltimo. obtenerTamanio y estaVacia: O(1) |
+| Cola (con frente y final) | FIFO | Cada fila de la recepción: el primero que llega es el primero que sale | encolar: O(1). desencolar: O(1). verFrente, estaVacia y tamanio: O(1) |
+| Pila (con tope) | LIFO | Acciones de deshacer y rehacer: lo último que se hizo es lo primero que se revierte | apilar: O(1). desapilar: O(1). verTope, estaVacia, tamanio y vaciar: O(1) |
+| RegistroClinico (Map de mascota a ListaEnlazada) | Índice por clave + secuencial | Un historial por mascota | registrarAtencion y obtenerHistorial: O(1) en promedio. eliminarAtencion e insertarAtencion: O(k), por buscar en el historial de esa mascota. paraCadaMascota: O(m) |
+| Recepcion (dos Cola) | FIFO con prioridad | Urgencias antes que consultas generales; entre ellas, orden de llegada | registrarLlegada: O(1). llamarSiguiente y llamarSiguienteSeguro: O(1). hayEsperando y cantidadEsperando: O(1) |
+| Editor (dos Pila + RegistroClinico) | LIFO | Deshacer y rehacer de los registros de la recepcionista | agregar: O(1). eliminar: O(k) (busca la atención y la anterior). deshacer y rehacer: O(1) en las pilas más el costo de revertir o aplicar la acción, O(k) en el peor caso |
+
+### Complejidad de la simulación completa
+- simular: ordenar las llegadas cuesta O(n log n) y el recorrido de eventos O(n), así que en total O(n log n). Cada llamada a la recepción es O(1).
+- Registrar cada atención en el historial es O(1) (agregar al final con la cola).
+- Mostrar los historiales es O(n): se recorre cada lista una vez.
+- En total la simulación completa es O(n log n), con n = mascotas del día. No hay ningún ciclo anidado que dependa de n.
+
+### Cómo se complementan las estructuras
+- Las colas (FIFO) deciden quién pasa: el orden de llegada.
+- Las listas enlazadas (secuenciales) guardan lo que pasó: el historial en orden.
+- Las pilas (LIFO) guardan lo que se hizo, para poder revertir lo último primero.
