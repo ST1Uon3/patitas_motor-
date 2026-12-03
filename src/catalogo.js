@@ -95,4 +95,9 @@ function profundidad(categoria) {
     return profundidadMaxima + 1;
 }
 
-module.exports = catalogo;
+module.exports = {
+    catalogo,
+    contarServicios,
+    listarCatalogo,
+    profundidad
+};
