@@ -156,6 +156,25 @@ function precioPaquete(categoria) {
     return total * 0.9;
 }
 
+function serviciosEnRango(categoria, min, max) {
+    const encontrados = [];
+
+    // Revisar los servicios de la categoría actual
+    for (const servicio of categoria.servicios) {
+        if (servicio.precio >= min && servicio.precio < max) {
+            encontrados.push(servicio);
+        }
+    }
+
+    // Buscar recursivamente en las subcategorías
+    for (const subcategoria of categoria.subcategorias) {
+        const resultados = serviciosEnRango(subcategoria, min, max);
+        encontrados.push(...resultados);
+    }
+
+    return encontrados;
+}
+
 module.exports = {
     catalogo,
     contarServicios,
@@ -164,4 +183,5 @@ module.exports = {
     buscarServicio,
     rutaDeServicio,
     precioPaquete,
+    serviciosEnRango,
 };
