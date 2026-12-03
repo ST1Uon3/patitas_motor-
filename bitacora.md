@@ -806,3 +806,31 @@ Resultado de pruebas/simulacion.js: **45 verificaciones, 0 con fallas (TODO OK).
 | Llamar al siguiente con la sala vacía no produce errores | Eventos de las 7:55 y las 10:20, y grupos "Sala vacía" y "Día sin llegadas" |
 | La tabla de estructuras está completa y con complejidades correctas | Sección "Punto 5" de esta bitácora, con las siete estructuras |
 | El historial del repositorio muestra un commit por cada MiniReto del día | git log --oneline |
+
+## DÍA 3 – MINIRETO 9
+
+### Diseño recursivo de las funciones
+
+El catálogo de servicios de Patitas tiene una estructura jerárquica con categorías, servicios y subcategorías. Como la cantidad de niveles puede variar, se utilizarán funciones recursivas para recorrerlo sin establecer una profundidad fija.
+
+#### 1. Función `contarServicios(categoria)`
+
+- **Caso base:** cuando una categoría no tiene subcategorías, la función devuelve la cantidad de servicios propios de esa categoría.
+- **Reducción:** se recorre cada subcategoría mediante un ciclo `for...of` y se llama recursivamente a `contarServicios()`.
+- **Combinación:** se suman los servicios de la categoría actual con los resultados obtenidos de todas sus subcategorías.
+
+#### 2. Función `listarCatalogo(categoria, nivel)`
+
+- **Caso base:** cuando una categoría no tiene subcategorías, no se realizan nuevas llamadas recursivas.
+- **Reducción:** se recorren las subcategorías y se llama recursivamente a `listarCatalogo()`, aumentando el nivel de profundidad.
+- **Combinación:** se muestra el nombre de la categoría y sus servicios con sus respectivos precios, utilizando sangría según el nivel.
+
+#### 3. Función `profundidad(categoria)`
+
+- **Caso base:** cuando una categoría no tiene subcategorías, su profundidad es 1.
+- **Reducción:** se calcula recursivamente la profundidad de cada subcategoría.
+- **Combinación:** se obtiene la mayor profundidad entre las subcategorías y se suma 1 para incluir la categoría actual.
+
+#### Conclusión del diseño
+
+Las tres funciones utilizan recursión para recorrer cualquier cantidad de niveles del catálogo. Cada llamada procesa una categoría y delega el recorrido de sus subcategorías a nuevas llamadas, permitiendo que el sistema se adapte a futuras ampliaciones sin modificar la lógica de las funciones.
