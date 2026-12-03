@@ -77,4 +77,22 @@ function listarCatalogo(categoria, nivel = 0) {
     }
 }
 
+function profundidad(categoria) {
+    if (categoria.subcategorias.length === 0) {
+        return 1;
+    }
+
+    let profundidadMaxima = 0;
+
+    for (const subcategoria of categoria.subcategorias) {
+        const profundidadActual = profundidad(subcategoria);
+
+        if (profundidadActual > profundidadMaxima) {
+            profundidadMaxima = profundidadActual;
+        }
+    }
+
+    return profundidadMaxima + 1;
+}
+
 module.exports = catalogo;
