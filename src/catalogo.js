@@ -51,4 +51,14 @@ const catalogo = {
     ]
 };
 
+function contarServicios(categoria) {
+    let total = categoria.servicios.length;
+
+    for (const subcategoria of categoria.subcategorias) {
+        total += contarServicios(subcategoria);
+    }
+
+    return total;
+}
+
 module.exports = catalogo;
