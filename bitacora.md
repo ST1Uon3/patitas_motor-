@@ -978,3 +978,38 @@ Para ampliar el catálogo de servicios se implementarán funciones recursivas qu
 - Las rutas deben conservar el orden jerárquico desde la categoría principal hasta el servicio.
 - El descuento de los paquetes debe aplicarse una sola vez sobre la suma total.
 - Las funciones deben contemplar categorías vacías y elementos inexistentes.
+
+## Error común: aplicar el descuento en cada llamada recursiva
+
+Un error que puede presentarse al calcular el precio de un paquete es aplicar el descuento del 10 % dentro de cada llamada recursiva de la función que suma los precios.
+
+Esto provoca que cada categoría y subcategoría aplique su propio descuento antes de retornar el resultado. Como consecuencia, el descuento termina aplicándose varias veces y el precio final no corresponde al valor esperado.
+
+### Ejemplo del error
+
+En la categoría Cirugías tenemos:
+
+- Esterilización:
+  - Gata: $280.000
+  - Perra: $350.000
+- Limpieza dental:
+  - Con anestesia: $150.000
+
+La suma real es:
+
+$280.000 + $350.000 + $150.000 = $780.000
+
+El cálculo correcto aplica el descuento una sola vez:
+
+$780.000 × 0,90 = $702.000
+
+Si se aplica el descuento en cada nivel de la recursividad, se pueden obtener resultados diferentes debido a que el descuento se repite sobre subtotales que ya fueron descontados.
+
+### Solución implementada
+
+Para evitar este problema, se separaron las responsabilidades en dos funciones:
+
+- `sumarPrecios(categoria)`: recorre recursivamente las categorías y acumula los precios sin aplicar descuentos.
+- `precioPaquete(categoria)`: recibe la suma total y aplica el descuento del 10 % una sola vez.
+
+Esta separación garantiza que el cálculo sea correcto, facilita el mantenimiento del código y evita repetir operaciones durante el recorrido recursivo.
