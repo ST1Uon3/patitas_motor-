@@ -1,6 +1,6 @@
-const Recepcion = require("../src/recepcion");
-const { simularJornada } = require("../src/simulacion");
-const { llegadasSabado } = require("../src/llegadasSabado");
+const Recepcion = require("../src/dominio/recepcion");
+const { simularJornada } = require("../src/dominio/simulacion");
+const { llegadasSabado } = require("../src/dominio/llegadasSabado");
 const { comprobar, resumen } = require("./ayudas");
 
 // ===== SALA VACÍA =====

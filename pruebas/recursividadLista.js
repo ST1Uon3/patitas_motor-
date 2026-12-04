@@ -1,6 +1,6 @@
-const ListaEnlazada = require("../src/listaEnlazada");
-const RegistroClinico = require("../src/registroClinico");
-const { atencionesDigitalizadas } = require("../src/datos");
+const ListaEnlazada = require("../src/estructuras/listaEnlazada");
+const RegistroClinico = require("../src/dominio/registroClinico");
+const { atencionesDigitalizadas } = require("../src/dominio/datos");
 
 let verificaciones = 0;
 let fallos = 0;

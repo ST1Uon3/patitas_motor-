@@ -1,5 +1,5 @@
 const RegistroClinico = require("./registroClinico");
-const Pila = require("./pila");
+const Pila = require("../estructuras/pila");
 
 // Busca la primera atención que cumple la condición y la atención que está justo antes
 // (anterior es null si es la primera). Devuelve null si no hay ninguna.

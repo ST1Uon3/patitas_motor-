@@ -1,4 +1,4 @@
-const Pila = require("../src/pila");
+const Pila = require("../src/estructuras/pila");
 const { comprobar, resumen } = require("./ayudas");
 
 console.log("PILA VACÍA");

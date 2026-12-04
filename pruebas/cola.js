@@ -1,4 +1,4 @@
-const Cola = require("../src/cola");
+const Cola = require("../src/estructuras/cola");
 
 let verificaciones = 0;
 let fallos = 0;

@@ -1,4 +1,4 @@
-const Nodo = require("../src/nodo");
+const Nodo = require("../src/estructuras/nodo");
 
 // Formato en pesos colombianos: 85000 -> "$85.000"
 function pesos(valor) {

@@ -1,4 +1,4 @@
-const Nodo = require("../src/nodo");
+const Nodo = require("../src/estructuras/nodo");
 
 function pesos(valor) {
   return "$" + valor.toLocaleString("es-CO");

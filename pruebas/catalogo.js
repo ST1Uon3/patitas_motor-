@@ -6,7 +6,8 @@ const {
     buscarServicio,
     rutaDeServicio,
     precioPaquete,
-} = require("../src/catalogo");
+    serviciosEnRango,
+} = require("../src/dominio/catalogo");
 
 console.log("=== TOTAL DE SERVICIOS ===");
 console.log(contarServicios(catalogo));
@@ -76,4 +77,21 @@ console.log(
         servicios: [],
         subcategorias: [],
     }),
+);
+
+console.log("=== SERVICIOS EN RANGO ===");
+
+console.log("Rango entre $80.000 y $150.000:");
+console.log(serviciosEnRango(catalogo, 80000, 150000));
+
+console.log("Rango sin resultados:");
+console.log(serviciosEnRango(catalogo, 500000, 600000));
+
+console.log("Categoría vacía:");
+console.log(
+    serviciosEnRango(
+        { nombre: "Vacía", servicios: [], subcategorias: [] },
+        80000,
+        150000,
+    ),
 );

@@ -1,7 +1,7 @@
-const Recepcion = require("../src/recepcion");
-const { simular } = require("../src/simulacion");
-const { llegadasSabado } = require("../src/llegadasSabado");
-const { aMinutos } = require("../src/horas");
+const Recepcion = require("../src/dominio/recepcion");
+const { simular } = require("../src/dominio/simulacion");
+const { llegadasSabado } = require("../src/dominio/llegadasSabado");
+const { aMinutos } = require("../src/dominio/horas");
 const { comprobar, resumen } = require("./ayudas");
 
 // ===== RECEPCIÓN: PRIORIDAD Y ORDEN =====
@@ -10,6 +10,7 @@ const recepcion = new Recepcion();
 comprobar(
     "llamarSiguiente() con la recepción vacía devuelve null",
     recepcion.llamarSiguiente() === null,
+
 );
 comprobar(
     "hayEsperando() con la recepción vacía es false",

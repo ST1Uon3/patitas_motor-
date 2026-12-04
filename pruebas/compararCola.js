@@ -1,4 +1,4 @@
-const Cola = require("../src/cola");
+const Cola = require("../src/estructuras/cola");
 
 // Crea un turno de ejemplo (el contenido no importa para medir)
 function crearTurno(numero) {

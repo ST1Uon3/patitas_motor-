@@ -1,4 +1,4 @@
-const RegistroClinico = require("./RegistroClinico");
+const RegistroClinico = require("./registroClinico");
 const { atencionesDigitalizadas } = require("./datos");
 
 const ANCHO = 52;
@@ -44,7 +44,7 @@ registro.cargarAtenciones(atencionesDigitalizadas);
 
 // ===== Reporte =====
 console.log("=".repeat(ANCHO));
-console.log("  CLÍNICA PATITAS - HISTORIAL DE MASCOTAS (v0.1)");
+console.log("  CLÍNICA PATITAS - HISTORIAL DE MASCOTAS (v1.0)");
 console.log("=".repeat(ANCHO));
 
 let totalClinica = 0;

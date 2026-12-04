@@ -1,4 +1,4 @@
-const ListaEnlazada = require("../src/listaEnlazada");
+const ListaEnlazada = require("../src/estructuras/listaEnlazada");
 
 function medirMs(ejecutar) {
     const inicio = performance.now();

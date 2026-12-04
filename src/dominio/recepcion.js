@@ -1,4 +1,4 @@
-const Cola = require("./cola");
+const Cola = require("../estructuras/cola");
 
 // Tipos de turno válidos
 const URGENCIA = "Urgencia";

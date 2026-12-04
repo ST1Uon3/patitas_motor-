@@ -1,4 +1,4 @@
-const Editor = require("../src/editor");
+const Editor = require("../src/dominio/editor");
 const { verificar, comprobar, resumen } = require("./ayudas");
 
 const mascota = "Lola (gata)";

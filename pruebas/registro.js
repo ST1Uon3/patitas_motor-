@@ -1,5 +1,5 @@
-const RegistroClinico = require("../src/RegistroClinico");
-const { atencionesDigitalizadas } = require("../src/datos");
+const RegistroClinico = require("../src/dominio/registroClinico");
+const { atencionesDigitalizadas } = require("../src/dominio/datos");
 const { verificar, comprobar, resumen } = require("./ayudas");
 
 // Solo las atenciones de una mascota, sin la propiedad mascota (como las guarda el registro)
