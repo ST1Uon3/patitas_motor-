@@ -1,103 +1,229 @@
-# Patitas – Motor de historial clínico y atención (v0.2)
+# Patitas – Motor de historial clínico y atención veterinaria (v1.0)
 
-Programa en JavaScript (Node.js) para la clínica veterinaria Patitas. Guarda el historial de atenciones de cada mascota, ordena la fila de la recepción dando prioridad a las urgencias, permite deshacer y rehacer los registros de la recepcionista y simula una mañana completa de atención.
+## Descripción
 
-Todo está construido desde cero con **nodos**: listas enlazadas, colas y pilas, sin usar arreglos para guardar los datos.
+Patitas es un motor de gestión para una clínica veterinaria, desarrollado en JavaScript con Node.js. Permite administrar historiales clínicos de mascotas, organizar la recepción mediante turnos con prioridad para urgencias, corregir operaciones mediante deshacer y rehacer, y consultar un catálogo jerárquico de servicios.
+
+El proyecto integra estructuras de datos implementadas desde cero y algoritmos iterativos y recursivos. Su desarrollo se realizó progresivamente a través de doce MiniRetos de Algoritmia 2.
+
+## Características principales
+
+- Registro de múltiples mascotas y sus atenciones clínicas.
+- Historial independiente para cada mascota.
+- Inserción, búsqueda y eliminación de atenciones.
+- Recepción con dos colas: urgencias y consultas generales.
+- Atención prioritaria de urgencias, respetando el orden de llegada dentro de cada categoría.
+- Editor de operaciones con deshacer y rehacer.
+- Catálogo jerárquico de servicios veterinarios.
+- Búsqueda recursiva de servicios y construcción de rutas.
+- Cálculo recursivo de paquetes y aplicación de descuentos.
+- Simulación de una jornada de atención.
+- Pruebas integradas para las estructuras principales.
 
 ## Requisitos
 
-- **Node.js 18 o superior** (https://nodejs.org). Para comprobar la versión: `node --version`
-- **Git**, solo para clonar el repositorio.
-- No hay dependencias externas: no hace falta `npm install`.
+- Node.js 18 o superior.
+- Git, para clonar el repositorio.
+- No se requieren dependencias externas ni ejecutar `npm install`.
+
+Para comprobar la versión de Node.js:
+
+    node --version
 
 ## Instalación
 
+Clonar el repositorio:
+
     git clone https://github.com/ST1Uon3/patitas-motor.git
+
+Ingresar al proyecto:
+
     cd patitas-motor
 
-## Cómo ejecutarlo
+## Cómo ejecutar el proyecto
 
-### Simulación de la mañana del sábado (novedad de la v0.2)
+### Demostración integral
 
-    node src/simulacion.js
+El punto de entrada recomendado para conocer el funcionamiento de Patitas v1.0 es:
 
-Simula la mañana completa: llegan las mascotas, se atienden con la política de urgencias (un solo consultorio, 20 minutos por atención), cada atención terminada queda en el historial de su mascota y la recepcionista corrige un error con deshacer. Al final muestra:
+    node demo.js
 
-- El registro de eventos de la mañana, con el error, su detección y su corrección.
-- El reporte de atención: orden, hora de llegada, hora de atención y minutos de espera de cada mascota, y la espera promedio de urgencias y de consultas generales.
-- El historial actualizado de las mascotas atendidas.
+La demostración está organizada en cinco secciones:
 
-Si alguien intenta llamar al siguiente con la sala vacía, el sistema muestra un aviso y no falla.
+1. Catálogo de servicios jerárquico: muestra los servicios, su organización, cantidad y profundidad.
+2. Simulación de la mañana: representa las llegadas, la atención prioritaria de urgencias y la generación de historiales.
+3. Corrección de errores: demuestra las operaciones de deshacer y rehacer.
+4. Historiales clínicos: presenta las atenciones registradas y sus costos acumulados.
+5. Búsquedas y paquetes: consulta servicios, muestra sus rutas jerárquicas y calcula precios con descuentos.
+
+### Simulación de la jornada
+
+    node src/dominio/simulacion.js
+
+Ejecuta la simulación de recepción y atención de mascotas, incluyendo el manejo de urgencias, el registro de atenciones y la corrección de errores.
 
 ### Reporte de historiales
 
-    node src/reporte.js
+    node src/dominio/reporte.js
 
-Historial de Lola, Toby y Mía, con el número de atenciones, el costo total y la última vacunación de cada una.
+Muestra los historiales clínicos y sus datos acumulados.
 
-### Pruebas
+## Pruebas
 
-    node pruebas/nodos.js            (tres nodos enlazados a mano)
-    node pruebas/enlacePerdido.js    (qué pasa si se pierde un enlace)
-    node pruebas/lista.js            (lista enlazada: inserción al inicio y al final)
-    node pruebas/modificaciones.js   (búsqueda, inserción después de un nodo y eliminación)
-    node pruebas/registro.js         (registro clínico y última vacunación)
-    node pruebas/cola.js             (cola FIFO de turnos)
-    node pruebas/recepcion.js        (prioridad de urgencias y simulación contra el cálculo manual)
-    node pruebas/pila.js             (pila LIFO)
-    node pruebas/editor.js           (deshacer y rehacer)
-    node pruebas/simulacion.js       (simulación completa: historiales, error corregido y sala vacía)
+### Pruebas integradas
 
-Cada prueba termina en `TODO OK` si todo está bien. Las comparaciones con mediciones son `pruebas/compararEstructuras.js` y `pruebas/compararCola.js`.
+    node pruebas/todo.js
 
-Si en Windows las tildes se ven raras, ejecuta antes `chcp 65001`.
+Ejecuta las verificaciones principales de las cuatro estructuras fundamentales:
 
-## Estructuras que contiene
+- Nodo.
+- Lista enlazada.
+- Cola.
+- Pila.
 
-| Estructura | Archivo | Principio | Qué hace |
+Cada verificación informa `OK` o `FALLA`. Al finalizar muestra el total de verificaciones realizadas, exitosas y fallidas. El proceso devuelve un código de salida distinto de cero si encuentra fallos.
+
+### Pruebas individuales
+
+Se pueden ejecutar también las pruebas específicas de cada módulo:
+
+    node pruebas/nodos.js
+    node pruebas/lista.js
+    node pruebas/modificaciones.js
+    node pruebas/registro.js
+    node pruebas/cola.js
+    node pruebas/recepcion.js
+    node pruebas/pila.js
+    node pruebas/editor.js
+    node pruebas/catalogo.js
+    node pruebas/recursividadLista.js
+    node pruebas/simulacion.js
+
+### Pruebas y mediciones complementarias
+
+    node pruebas/enlacePerdido.js
+    node pruebas/medirInsercion.js
+    node pruebas/compararEstructuras.js
+    node pruebas/compararCola.js
+
+Estos archivos permiten explorar el comportamiento de los enlaces, medir operaciones y comparar estructuras. Son ejercicios complementarios y no forman parte del conjunto de 23 verificaciones integradas.
+
+## Estructuras de datos y responsabilidades
+
+| Estructura o módulo | Archivo | Responsabilidad |
+|---|---|---|
+| `Nodo` | `src/estructuras/nodo.js` | Unidad básica que almacena un dato y la referencia al siguiente nodo. |
+| `ListaEnlazada` | `src/estructuras/listaEnlazada.js` | Almacena las atenciones de cada mascota y permite recorrerlas, buscarlas, insertarlas y eliminarlas. |
+| `Cola` | `src/estructuras/cola.js` | Administra turnos mediante el principio FIFO: primero en entrar, primero en salir. |
+| `Pila` | `src/estructuras/pila.js` | Administra acciones reversibles mediante el principio LIFO: último en entrar, primero en salir. |
+| `RegistroClinico` | `src/dominio/registroClinico.js` | Relaciona cada mascota con su lista enlazada de atenciones. |
+| `Recepcion` | `src/dominio/recepcion.js` | Gestiona dos colas independientes y prioriza las urgencias. |
+| `Editor` | `src/dominio/editor.js` | Registra operaciones y permite deshacerlas o rehacerlas mediante dos pilas. |
+| Catálogo | `src/dominio/catalogo.js` | Organiza servicios en una estructura jerárquica y permite búsquedas y cálculos recursivos. |
+| Simulación | `src/dominio/simulacion.js` | Integra la recepción, la atención y el registro clínico durante una jornada. |
+
+## Complejidad algorítmica
+
+Sea `n` la cantidad de elementos de una estructura y `h` la profundidad de una categoría del catálogo.
+
+| Estructura | Operación | Tiempo | Espacio auxiliar |
 |---|---|---|---|
-| `Nodo` | `src/nodo.js` | Bloque básico | Un dato y una flecha al siguiente nodo |
-| `ListaEnlazada` | `src/listaEnlazada.js` | Secuencial | Historial de una mascota; inserción al inicio y al final en O(1), búsqueda, inserción después de un nodo y eliminación |
-| `Cola` | `src/cola.js` | FIFO | Fila de turnos; encolar y desencolar en O(1) |
-| `Pila` | `src/pila.js` | LIFO | Acciones para deshacer y rehacer; apilar y desapilar en O(1) |
-| `RegistroClinico` | `src/registroClinico.js` | Índice por clave | Un `Map` de mascota a su `ListaEnlazada` |
-| `Recepcion` | `src/recepcion.js` | FIFO con prioridad | Dos colas (urgencias y generales): las urgencias van primero |
-| `Editor` | `src/editor.js` | LIFO | Agregar y eliminar atenciones con deshacer y rehacer (dos pilas) |
+| Lista enlazada | Agregar al inicio | O(1) | O(1) |
+| Lista enlazada | Agregar al final, con referencia a cola | O(1) | O(1) |
+| Lista enlazada | Consultar tamaño almacenado | O(1) | O(1) |
+| Lista enlazada | Buscar un dato | O(n) | O(1) |
+| Lista enlazada | Buscar el último dato que cumple una condición | O(n) | O(1) |
+| Lista enlazada | Recorrer o convertir a arreglo | O(n) | O(n) al crear el arreglo |
+| Lista enlazada | Insertar después de un nodo localizado | O(n) para localizar; O(1) para enlazar | O(1) |
+| Lista enlazada | Eliminar según condición | O(n) | O(1) |
+| Lista enlazada | Contar recursivamente | O(n) | O(n) por la pila de llamadas |
+| Lista enlazada | Sumar costos recursivamente | O(n) | O(n) por la pila de llamadas |
+| Lista enlazada | Buscar recursivamente | O(n) | O(n) por la pila de llamadas |
+| Lista enlazada | Imprimir en orden inverso mediante recursión | O(n) | O(n) por la pila de llamadas |
+| Cola | Encolar | O(1) | O(1) |
+| Cola | Desencolar | O(1) | O(1) |
+| Cola | Consultar frente | O(1) | O(1) |
+| Pila | Apilar | O(1) | O(1) |
+| Pila | Desapilar | O(1) | O(1) |
+| Pila | Consultar tope | O(1) | O(1) |
+| Registro clínico | Consultar una mascota en el `Map` | O(1) promedio | O(1) auxiliar |
+| Recepción | Registrar llegada | O(1) | O(1) |
+| Recepción | Llamar al siguiente turno | O(1) | O(1) |
+| Editor | Deshacer o rehacer | O(1) para gestionar las pilas, más O(k) en el peor caso para revertir o aplicar una acción, donde k es el número de atenciones de la mascota | O(1) auxiliar, sin contar los datos almacenados |
+| Catálogo | Recorrer o contar servicios | O(n) | O(h) por la recursión |
+| Catálogo | Buscar un servicio o construir su ruta | O(n) | O(h) |
+| Catálogo | Calcular el precio de un paquete | O(n) | O(h) |
+| Catálogo | Filtrar servicios por rango de precios | O(n) | O(n) para almacenar resultados |
+
+Las complejidades representan el costo algorítmico de las operaciones bajo las condiciones indicadas. En las operaciones recursivas, la memoria auxiliar corresponde a la profundidad de la pila de llamadas.
 
 ## Estructura del proyecto
 
     patitas-motor/
+    ├── demo.js
+    ├── README.md
+    ├── bitacora.md
     ├── src/
-    │   ├── nodo.js               nodo de las estructuras
-    │   ├── listaEnlazada.js      lista enlazada con cabeza y cola
-    │   ├── cola.js               cola FIFO
-    │   ├── pila.js               pila LIFO
-    │   ├── registroClinico.js    un historial por mascota
-    │   ├── recepcion.js          dos colas con prioridad de urgencias
-    │   ├── editor.js             deshacer y rehacer sobre el registro
-    │   ├── datos.js              atenciones digitalizadas de Lola, Toby y Mía
-    │   ├── llegadasSabado.js     llegadas de la mañana del sábado
-    │   ├── horas.js              conversión entre horas y minutos
-    │   ├── reporte.js            reporte de historiales
-    │   └── simulacion.js         simulación completa de la mañana (punto de entrada)
-    ├── pruebas/                  una prueba por estructura y por funcionalidad
-    ├── bitacora.md               diagramas, trazas, mediciones y tablas de complejidad
-    └── README.md                 este documento
+    │   ├── estructuras/
+    │   │   ├── nodo.js
+    │   │   ├── listaEnlazada.js
+    │   │   ├── cola.js
+    │   │   └── pila.js
+    │   └── dominio/
+    │       ├── catalogo.js
+    │       ├── datos.js
+    │       ├── editor.js
+    │       ├── horas.js
+    │       ├── llegadasSabado.js
+    │       ├── recepcion.js
+    │       ├── registroClinico.js
+    │       ├── reporte.js
+    │       └── simulacion.js
+    └── pruebas/
+        ├── ayudas.js
+        ├── catalogo.js
+        ├── cola.js
+        ├── compararCola.js
+        ├── compararEstructuras.js
+        ├── editor.js
+        ├── enlacePerdido.js
+        ├── lista.js
+        ├── medirInsercion.js
+        ├── modificaciones.js
+        ├── nodos.js
+        ├── pila.js
+        ├── recepcion.js
+        ├── recursividadLista.js
+        ├── registro.js
+        ├── simulacion.js
+        └── todo.js
 
-## Decisiones importantes
+## Decisiones de diseño
 
-- La clave de cada historial es el nombre de la mascota; en el reporte de historiales incluye la especie ("Lola (gata)"), porque dos mascotas podrían llamarse igual.
-- Las urgencias se atienden antes que las consultas generales, y dentro de cada tipo se respeta el orden de llegada. Una atención ya iniciada no se interrumpe.
-- Quien llega justo en el minuto en que el consultorio queda libre cuenta como ya llegado.
-- Toda acción nueva de la recepcionista borra lo que se podía rehacer, como en cualquier editor.
-- Si un historial queda vacío, la mascota sale del registro; deshacer la vuelve a crear.
+- Cada mascota se relaciona con su historial clínico mediante el registro y una lista enlazada.
+- La lista enlazada conserva referencias a cabeza y cola para realizar inserciones en los extremos en O(1).
+- La recepción utiliza dos colas para separar urgencias y consultas generales.
+- Las urgencias tienen prioridad, pero una atención que ya comenzó no se interrumpe.
+- Las pilas permiten revertir y repetir operaciones del editor.
+- Una acción nueva elimina las acciones disponibles para rehacer, manteniendo el comportamiento esperado de un editor.
+- El catálogo se organiza jerárquicamente y se procesa mediante recursividad.
+- Las operaciones recursivas sobre listas se comparan con alternativas iterativas para evaluar sus costos y límites.
+- Se mantienen versiones iterativas para las operaciones del historial que deben funcionar sin depender de una profundidad recursiva grande.
 
 ## Versiones
 
-- **v0.1**: registro clínico con varias mascotas, reporte por consola y comparación entre lista enlazada y arreglo.
-- **v0.2**: colas con prioridad, pila, deshacer y rehacer, y simulación completa de la mañana.
+- **v0.1:** registro clínico de varias mascotas, listas enlazadas y reportes.
+- **v0.2:** recepción con prioridad, colas, pilas, editor y simulación de atención.
+- **v1.0:** integración de estructuras y módulos, catálogo jerárquico, algoritmos recursivos, demostración integral, pruebas y documentación final.
 
 ## Solución de problemas
 
 - **`node` no se reconoce como comando:** instala Node.js y abre una terminal nueva.
-- **`Cannot find module`:** ejecuta los comandos desde la carpeta `patitas-motor`, no desde `src`. En Linux y macOS importan las mayúsculas: los archivos están en camelCase (`listaEnlazada.js`).
+- **`Cannot find module`:** ejecuta los comandos desde la raíz del proyecto y verifica las rutas dentro de `src/estructuras/` y `src/dominio/`.
+- **Error de sintaxis en una prueba:** ejecuta `node --check ruta/del/archivo.js` para localizar problemas de sintaxis.
+- **Pruebas fallidas:** revisa el mensaje de la verificación correspondiente antes de modificar la implementación.
+- **Tildes incorrectas en Windows:** configura la terminal para utilizar UTF-8.
+
+## Bitácora de desarrollo
+
+El archivo `bitacora.md` conserva el proceso de los doce MiniRetos: planteamiento, diseño, trazas, implementación, pruebas, análisis de complejidad y decisiones tomadas durante el desarrollo.

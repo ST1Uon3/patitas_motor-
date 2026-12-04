@@ -1123,3 +1123,288 @@ Las versiones recursivas producen los mismos resultados que las iterativas, pero
 La recursividad permite expresar algunas operaciones de manera clara y directa. Sin embargo, para el motor Patitas se deben considerar los límites de memoria y profundidad de ejecución, por lo que las versiones iterativas se mantienen como oficiales para las operaciones de tamaño, costo y búsqueda.
 
 El ejercicio demuestra que la recursividad es una herramienta útil, pero no siempre representa la alternativa más eficiente o segura para procesar listas extensas.
+# SEMANA 2 — CIERRE DEL PROYECTO — MINIRETO 12: PATITAS v1.0
+
+## 1. Objetivo del MiniReto 12
+
+Integrar los componentes desarrollados durante los once MiniRetos anteriores en una versión funcional y organizada del motor veterinario Patitas.
+
+El objetivo fue consolidar las estructuras de datos, los módulos de dominio, las funcionalidades recursivas y las pruebas en un único proyecto ejecutable y documentado.
+
+También se buscó comprobar que las decisiones algorítmicas tomadas durante el desarrollo funcionaran correctamente en conjunto.
+
+## 2. Organización final del proyecto
+
+Se reorganizó el código fuente para separar las estructuras de datos de la lógica del dominio.
+
+### 2.1. Carpeta `src/estructuras/`
+
+Contiene las implementaciones fundamentales:
+
+- `nodo.js`: unidad básica de almacenamiento y enlace.
+- `listaEnlazada.js`: lista enlazada con referencias a cabeza y cola.
+- `cola.js`: estructura FIFO para administrar turnos.
+- `pila.js`: estructura LIFO para administrar acciones reversibles.
+
+### 2.2. Carpeta `src/dominio/`
+
+Contiene los módulos que implementan las funcionalidades de la clínica:
+
+- `catalogo.js`: catálogo jerárquico y operaciones recursivas sobre servicios.
+- `datos.js`: datos de atenciones clínicas digitalizadas.
+- `editor.js`: operaciones de deshacer y rehacer.
+- `horas.js`: conversiones y operaciones relacionadas con el tiempo.
+- `llegadasSabado.js`: datos de llegada de las mascotas para la simulación.
+- `recepcion.js`: gestión de turnos y prioridad de urgencias.
+- `registroClinico.js`: administración de los historiales de las mascotas.
+- `reporte.js`: presentación de los historiales clínicos.
+- `simulacion.js`: integración de recepción, atención y registro clínico.
+
+### 2.3. Punto de entrada
+
+Se creó `demo.js` en la raíz del proyecto para presentar las funcionalidades principales de Patitas v1.0 mediante una demostración organizada.
+
+Esta separación permite distinguir las estructuras reutilizables, la lógica del dominio, las pruebas y la ejecución general del producto.
+
+## 3. Demostración integral: `demo.js`
+
+La demostración se organizó en cinco secciones.
+
+### 3.1. Catálogo de servicios jerárquico
+
+Se presenta el catálogo de servicios de la clínica mediante categorías y subcategorías.
+
+Resultados observados:
+
+- Total de servicios: 9.
+- Profundidad jerárquica: 3.
+
+Se comprueba que el catálogo puede recorrerse y mostrarse respetando sus niveles.
+
+### 3.2. Simulación de la mañana con urgencias
+
+Se ejecuta una jornada de atención con siete mascotas y dos tipos de turnos: urgencias y consultas generales.
+
+Resultados observados:
+
+- Mascotas atendidas: 7.
+- Urgencias atendidas: 3.
+- Consultas generales atendidas: 4.
+- Las urgencias tienen prioridad sobre los turnos generales que todavía esperan.
+- Se conserva el orden de llegada dentro de cada categoría.
+- Se registran las atenciones en los historiales correspondientes.
+
+También se provoca un error controlado: la atención de Luna queda registrada inicialmente en el historial de Max.
+
+El editor detecta el error, deshace la operación incorrecta y registra la atención en el historial correcto.
+
+### 3.3. Corrección de errores con deshacer y rehacer
+
+Se demuestra la eliminación de una atención y la posterior recuperación de la operación mediante `deshacer()`.
+
+Después se ejecuta `rehacer()` para repetir la eliminación.
+
+Esto comprueba el funcionamiento de las dos pilas utilizadas por el editor.
+
+### 3.4. Historiales clínicos finales
+
+Se muestran los historiales de las mascotas y sus respectivas atenciones.
+
+Resultados observados:
+
+- Mascotas registradas: 10.
+- Atenciones registradas: 15.
+- Costo acumulado: $820.000.
+
+También se comprueba que las atenciones de la simulación quedan asociadas a las mascotas correspondientes.
+
+### 3.5. Búsquedas, rutas y paquetes
+
+Se comprueba la búsqueda recursiva de servicios, la construcción de rutas jerárquicas y el cálculo de paquetes.
+
+Resultados observados:
+
+- Servicio consultado: Dermatología.
+- Precio: $110.000.
+- Ruta: Patitas > Consultas > Especializada > Dermatología.
+- Precio original del paquete de cirugías: $780.000.
+- Descuento aplicado: 10 %.
+- Precio final del paquete: $702.000.
+
+También se ejecuta el filtro de servicios en un rango de precios.
+
+## 4. Pruebas integradas
+
+Se creó `pruebas/todo.js` para reunir verificaciones de las cuatro estructuras fundamentales.
+
+La ejecución se realiza mediante:
+
+    node pruebas/todo.js
+
+Cada prueba utiliza una función de verificación que captura los errores y muestra el resultado individual como `OK` o `FALLA`.
+
+### 4.1. Distribución de las pruebas
+
+| Estructura | Verificaciones |
+|---|---:|
+| Nodo | 3 |
+| Lista enlazada | 7 |
+| Cola | 6 |
+| Pila | 7 |
+| **Total** | **23** |
+
+### 4.2. Resultado de ejecución
+
+| Indicador | Resultado |
+|---|---:|
+| Verificaciones realizadas | 23 |
+| Verificaciones exitosas | 23 |
+| Verificaciones fallidas | 0 |
+
+Resultado:
+
+**TODAS LAS PRUEBAS FUERON EXITOSAS.**
+
+### 4.3. Corrección realizada durante la validación
+
+Durante la primera ejecución se detectaron dos fallos en las pruebas de búsqueda de la lista enlazada.
+
+La implementación de `buscar(condicion)` recibe una función que evalúa cada dato y devuelve directamente el elemento encontrado, no el nodo.
+
+Por lo tanto, se corrigieron las pruebas para utilizar funciones de comparación y comprobar directamente el dato devuelto.
+
+No fue necesario modificar la implementación de `ListaEnlazada`, porque su comportamiento era correcto.
+
+Después de la corrección se ejecutaron nuevamente las pruebas y se obtuvieron 23 resultados exitosos y cero fallos.
+
+## 5. Validación de la demostración
+
+Se ejecutó:
+
+    node demo.js
+
+Resultado observado:
+
+- El catálogo se mostró correctamente.
+- La simulación atendió las siete mascotas.
+- Se aplicó la prioridad de urgencias.
+- El error de registro de Luna fue corregido mediante deshacer.
+- El editor permitió deshacer y rehacer una eliminación.
+- Se generaron los historiales clínicos finales.
+- Las búsquedas, rutas y cálculos de paquetes produjeron los resultados esperados.
+
+Código de salida del proceso:
+
+    0
+
+El código de salida cero confirma que la demostración terminó sin errores de ejecución.
+
+## 6. Documentación del producto
+
+Se actualizó `README.md` para reflejar la versión Patitas v1.0.
+
+La documentación incluye:
+
+- Descripción y características principales.
+- Requisitos e instalación.
+- Instrucciones para ejecutar la demostración.
+- Comandos para ejecutar las pruebas.
+- Responsabilidades de cada estructura y módulo.
+- Tabla de complejidades temporales y espaciales.
+- Organización de los directorios.
+- Decisiones de diseño.
+- Evolución de las versiones del proyecto.
+
+La documentación también distingue las pruebas integradas de los ejercicios complementarios de medición y comparación.
+
+## 7. Resumen de los doce MiniRetos y estructuras elegidas
+
+| MiniReto | Problema trabajado | Estructura o técnica elegida | Justificación |
+|---|---|---|---|
+| 1. Consulta cero | Representar datos conectados | Nodo | Permite almacenar un dato y enlazarlo con otro nodo. |
+| 2. Historial clínico como lista | Almacenar atenciones de una mascota | Lista enlazada | Permite agregar atenciones y mantener una secuencia dinámica. |
+| 3. Corregir historial | Buscar, insertar y eliminar atenciones | Lista enlazada | Permite recorrer los nodos y modificar los enlaces sin desplazar los demás elementos. |
+| 4. Patitas v0.1 | Administrar historiales de varias mascotas | `Map` y listas enlazadas | El `Map` relaciona cada mascota con su historial y la lista almacena sus atenciones. |
+| 5. Sala de espera | Administrar turnos por orden de llegada | Cola FIFO | Garantiza que el primero en llegar sea el primero en ser atendido. |
+| 6. Urgencias primero | Priorizar determinados turnos | Dos colas FIFO | Separa urgencias y consultas generales y permite atender primero las urgencias. |
+| 7. Deshacer y rehacer | Revertir y repetir operaciones | Dos pilas LIFO | Conserva el orden inverso de las acciones para deshacerlas y rehacerlas. |
+| 8. Patitas v0.2 | Integrar recepción, historiales y atención | Composición de listas, colas y pilas | Cada estructura resuelve una responsabilidad específica dentro del sistema. |
+| 9. Catálogo anidado | Representar categorías y subcategorías | Estructura jerárquica y recursividad | Permite recorrer niveles de profundidad variable. |
+| 10. Rutas y paquetes | Buscar servicios y calcular precios | Recursividad | Permite recorrer categorías, construir rutas y acumular precios. |
+| 11. Historial recursivo | Recorrer y procesar listas mediante recursividad | Lista enlazada y pila de llamadas | Permite contar, sumar, buscar e imprimir en orden inverso mediante llamadas recursivas. |
+| 12. Patitas v1.0 | Integrar, probar y documentar el producto | Arquitectura modular y pruebas integradas | Organiza el proyecto, verifica sus componentes y facilita su mantenimiento. |
+
+## 8. Justificación general de las decisiones algorítmicas
+
+Las estructuras se seleccionaron según las necesidades de cada problema, evitando utilizar una sola estructura para todas las funcionalidades.
+
+### 8.1. Lista enlazada para los historiales
+
+Cada mascota necesita conservar una secuencia de atenciones que puede aumentar o modificarse.
+
+La lista enlazada permite:
+
+- Insertar al inicio en O(1).
+- Insertar al final en O(1), gracias a la referencia a la cola.
+- Buscar elementos en O(n).
+- Recorrer el historial en orden.
+- Insertar y eliminar elementos mediante modificaciones de enlaces.
+
+### 8.2. Colas para la recepción
+
+La recepción necesita respetar el orden de llegada y dar prioridad a las urgencias.
+
+La utilización de dos colas permite separar los turnos generales de los urgentes.
+
+Encolar y desencolar se realizan en O(1).
+
+### 8.3. Pilas para el editor
+
+Las operaciones de deshacer y rehacer necesitan recuperar la acción más reciente.
+
+El principio LIFO de las pilas permite implementar este comportamiento de manera natural.
+
+El editor utiliza una pila para deshacer y otra para rehacer.
+
+### 8.4. Recursividad para el catálogo
+
+El catálogo tiene categorías que contienen otras categorías y servicios.
+
+La recursividad permite recorrer sus niveles sin establecer una cantidad fija de subcategorías.
+
+También facilita la búsqueda de servicios, la construcción de rutas y el cálculo de paquetes.
+
+### 8.5. Iteración y recursividad en las listas
+
+El MiniReto 11 permitió comparar ambas técnicas.
+
+Aunque las operaciones recursivas son claras y producen los mismos resultados, utilizan O(n) de espacio en la pila de llamadas.
+
+Por esa razón se conservaron las versiones iterativas como oficiales para las operaciones de tamaño, costo y búsqueda.
+
+## 9. Resultado final del MiniReto 12
+
+Con la integración se consolidó Patitas v1.0 con los siguientes componentes:
+
+- Cuatro estructuras fundamentales implementadas desde cero.
+- Módulos de dominio separados de las estructuras.
+- Registro clínico para múltiples mascotas.
+- Recepción con prioridad de urgencias.
+- Editor con deshacer y rehacer.
+- Catálogo jerárquico con operaciones recursivas.
+- Simulación integral de una jornada.
+- Demostración general mediante `demo.js`.
+- Archivo de pruebas integradas.
+- README actualizado y documentación de complejidades.
+
+### Conclusión
+
+El MiniReto 12 permitió reunir los conocimientos desarrollados durante los once retos anteriores en un producto funcional.
+
+Cada estructura de datos se eligió de acuerdo con el comportamiento requerido: listas enlazadas para los historiales, colas para la recepción, pilas para las acciones reversibles y recursividad para recorrer estructuras jerárquicas.
+
+La validación final de las 23 pruebas integradas terminó con cero fallos. La demostración general también terminó correctamente y devolvió el código de salida cero.
+
+El resultado es un proyecto organizado, probado y documentado, que demuestra cómo las estructuras de datos y los algoritmos pueden combinarse para resolver un problema de gestión veterinaria.
+
+**Estado del proyecto: integración y documentación de Patitas v1.0 completadas.**
